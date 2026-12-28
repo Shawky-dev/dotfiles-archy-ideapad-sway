@@ -45,6 +45,9 @@ PACMAN_PACKAGES=(
     satty
     wl-mirror
     gtk-layer-shell
+    gst-plugins-good
+    gst-plugins-bad-libs
+    python-numpy
     python-gobject
     python-cairo
     imagemagick

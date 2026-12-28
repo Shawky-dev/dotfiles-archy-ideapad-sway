@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Pre-renders the "ship it" overlay as one transparent full-screen video (VP9 + alpha,
 # with the clip's audio plus generated booms/whoosh), so playback is a single
-# frame-perfect mpv window.
+# frame-perfect overlay (shipit.py).
 # Usage: shipit_render.py OUT.webm
 #
 # Story: a hero "sticker" (rounded clip, white border, drop shadow) slams in,
@@ -43,13 +43,13 @@ def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 
-# The user's rice: kitty Glacier colors, i3 focused border, starship prompt.
+# The user's rice: kitty Glacier colors, sway focused border, starship prompt.
 TERM_BG, TERM_BG_ALPHA = hex_rgb("#0c1115"), 0.95  # kitty background + background_opacity
 TERM_FG = hex_rgb("#ffffff")
 TERM_BLUE = hex_rgb("#1f5872")  # color4: starship os icon + "bold blue" directory
 TERM_GREEN = hex_rgb("#35a770")  # color2: git branch + ❯
 TERM_CURSOR = hex_rgb("#6c6c6c")  # solid block, kitty cursor_blink_interval 0
-KEY_BORDER = hex_rgb("#962b1f")  # i3 client.focused red
+KEY_BORDER = hex_rgb("#962b1f")  # sway client.focused red
 KEY_FACE, KEY_LIP = hex_rgb("#2e343c"), hex_rgb("#0c1115")  # color0 / background
 
 rng = np.random.default_rng(42)

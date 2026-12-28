@@ -62,6 +62,7 @@ bindsym --to-code {
     $mod+n exec ~/.config/rofi/scripts/todo.sh
     $mod+Shift+n exec ~/scripts/utils/todo-card.py --toggle
     $mod+Shift+s exec ~/scripts/display/workspace-swap.sh
+    $mod+Shift+p exec ~/scripts/utils/shipit.py
 }
 bindsym Print exec ~/scripts/utils/screenshot.sh
 bindsym Shift+Print exec ~/scripts/utils/screenshot.sh ocr
