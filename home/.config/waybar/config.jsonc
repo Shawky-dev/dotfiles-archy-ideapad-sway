@@ -23,7 +23,7 @@
   "custom/close": { "format": "]", "tooltip": false },
 
   // Media (media.py sends signal 8 on every change)
-  "image#cover": { "exec": "~/.config/waybar/scripts/cover.sh", "size": 20, "signal": 8, "interval": 0 },
+  "image#cover": { "exec": "~/.config/waybar/scripts/cover.sh", "size": 19, "signal": 8, "interval": 0 },
   "custom/prev": { "exec": "~/.config/waybar/scripts/media-button.sh prev", "interval": "once", "signal": 8, "on-click": "playerctl previous", "tooltip": false },
   "custom/play": { "exec": "~/.config/waybar/scripts/media-button.sh play", "interval": "once", "signal": 8, "on-click": "playerctl play-pause", "tooltip": false },
   "custom/next": { "exec": "~/.config/waybar/scripts/media-button.sh next", "interval": "once", "signal": 8, "on-click": "playerctl next", "tooltip": false },

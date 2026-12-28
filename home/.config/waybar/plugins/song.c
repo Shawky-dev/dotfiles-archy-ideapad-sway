@@ -119,12 +119,12 @@ typedef struct {
 } Drop;
 
 typedef struct {
-  GtkWidget *root, *box, *open, *close, *media, *volume;
-  gulong handler;
+  GtkWidget *root, *box, *open, *close, *media, *volume, *cover;
+  gulong handler, cover_handler;
   guint slow, tick;
   GFileMonitor *watch;
   char look[12];
-  gboolean blue, drops, strong, still, by_volume; /* see scripts/utils/bar-song.py */
+  gboolean opposite, drops, strong, still, by_volume; /* see scripts/utils/bar-song.py */
 
   gboolean playing, counted;
   gint64 last;
@@ -132,6 +132,12 @@ typedef struct {
   double lip;               /* px from the water up to the top of the brackets */
   double level;             /* how high the water stands, 0 to 1 */
   double x, w;              /* where it was drawn last */
+
+  double corner;                   /* the album cover: px */
+  gboolean dips, floats, dims, fades;
+  guint picture;
+  cairo_surface_t *current, *old; /* it and the one before, to fade between them */
+  double dim, faded, bob, tilt;
 
   int n; /* columns */
   double up[MOST], speed[MOST];
@@ -277,18 +283,32 @@ static void flow(Bar *bar, double dt) {
   }
 }
 
-static void color(cairo_t *cr, GtkWidget *w, const char *name, double light, double alpha) {
-  GdkRGBA c = {0.8, 0.8, 0.8, 1};
-  gtk_style_context_lookup_color(gtk_widget_get_style_context(w), name, &c);
-  cairo_set_source_rgba(cr, c.red + (1 - c.red) * light, c.green + (1 - c.green) * light, c.blue + (1 - c.blue) * light, alpha);
+/* The theme's accent, or its opposite on the colour wheel */
+static GdkRGBA paint(Bar *bar) {
+  GdkRGBA c = {0.6, 0.2, 0.1, 1};
+  gtk_style_context_lookup_color(gtk_widget_get_style_context(bar->box), "accent", &c);
+  if (bar->opposite) {
+    double hue, saturation, value;
+    gtk_rgb_to_hsv(c.red, c.green, c.blue, &hue, &saturation, &value);
+    gtk_hsv_to_rgb(fmod(hue + 0.5, 1), saturation, value, &c.red, &c.green, &c.blue);
+  }
+  return c;
 }
 
-static void stop(cairo_pattern_t *p, GtkWidget *w, const char *name, double at, double light, double alpha) {
-  GdkRGBA c = {0.8, 0.8, 0.8, 1};
-  gtk_style_context_lookup_color(gtk_widget_get_style_context(w), name, &c);
+/* light: -1 black, 0 as it is, 1 white */
+static GdkRGBA shade(GdkRGBA c, double light, double alpha) {
   double mix = fabs(light), to = light > 0;
-  cairo_pattern_add_color_stop_rgba(p, at, c.red + (to - c.red) * mix, c.green + (to - c.green) * mix,
-                                    c.blue + (to - c.blue) * mix, alpha);
+  return (GdkRGBA){c.red + (to - c.red) * mix, c.green + (to - c.green) * mix, c.blue + (to - c.blue) * mix, alpha};
+}
+
+static void color(cairo_t *cr, GdkRGBA c, double light, double alpha) {
+  c = shade(c, light, alpha);
+  gdk_cairo_set_source_rgba(cr, &c);
+}
+
+static void stop(cairo_pattern_t *p, double at, GdkRGBA c, double light, double alpha) {
+  c = shade(c, light, alpha);
+  cairo_pattern_add_color_stop_rgba(p, at, c.red, c.green, c.blue, c.alpha);
 }
 
 /* Waves are as lively at any depth, but stay between the bottom and the top of the tank */
@@ -308,8 +328,8 @@ static void surface(Bar *bar, cairo_t *cr, double x, double top, double depth, d
   }
 }
 
-static void draw_water(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y, double w, double h) {
-  const char *name = bar->blue ? "info" : "accent";
+static void draw_water(Bar *bar, cairo_t *cr, double x, double y, double w, double h) {
+  GdkRGBA c = paint(bar);
   double depth = h * bar->level * (1 + 0.2 * bar->low) * bar->shown, top = y + h - depth;
   bar->lip = h - depth - 2;
   if (depth < 0.3)
@@ -320,7 +340,7 @@ static void draw_water(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y
   surface(bar, cr, x, top - MIN(2.2, depth * 0.3), depth, h, TRUE);
   cairo_line_to(cr, x + w, y + h);
   cairo_close_path(cr);
-  color(cr, box, name, bar->blue ? -0.2 : 0.05, 0.3);
+  color(cr, c, 0.05, 0.3);
   cairo_fill(cr);
 
   cairo_move_to(cr, x, y + h);
@@ -328,8 +348,8 @@ static void draw_water(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y
   cairo_line_to(cr, x + w, y + h);
   cairo_close_path(cr);
   p = cairo_pattern_create_linear(0, top - 5, 0, y + h);
-  stop(p, box, name, 0, bar->blue ? 0 : 0.12, bar->blue ? 0.55 : 0.85);
-  stop(p, box, name, 1, -0.55, 0.75);
+  stop(p, 0, c, 0.12, 0.85);
+  stop(p, 1, c, -0.55, 0.75);
   cairo_set_source(cr, p);
   cairo_fill(cr);
   cairo_pattern_destroy(p);
@@ -338,12 +358,12 @@ static void draw_water(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y
   cairo_set_line_width(cr, 1);
   for (int i = 0; i + 2 < bar->n; i += 2) {
     double a = wave(bar->up[i] + cling(bar, i), depth, h), b = wave(bar->up[i + 2] + cling(bar, i + 2), depth, h);
-    color(cr, box, name, 0.55, CLAMP(0.38 + (b - a) * 0.4, 0.12, 0.95) * bar->shown);
+    color(cr, c, 0.55, CLAMP(0.38 + (b - a) * 0.4, 0.12, 0.95) * bar->shown);
     cairo_move_to(cr, x + i * GAP, top - a);
     cairo_line_to(cr, x + (i + 2) * GAP, top - b);
     cairo_stroke(cr);
   }
-  color(cr, box, name, 0.4, 0.9 * bar->shown);
+  color(cr, c, 0.4, 0.9 * bar->shown);
   for (int i = 0; i < DROPS; i++)
     if (bar->drop[i].size > 0) {
       cairo_arc(cr, x + bar->drop[i].x, top - bar->drop[i].y, bar->drop[i].size, 0, 2 * G_PI);
@@ -353,8 +373,8 @@ static void draw_water(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y
 
 /* ---- The other looks ---- */
 
-static void draw_wave(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y, double w, double h) {
-  const char *name = bar->blue ? "info" : "accent";
+static void draw_wave(Bar *bar, cairo_t *cr, double x, double y, double w, double h) {
+  GdkRGBA c = paint(bar);
   for (int k = 1; k >= 0; k--) {
     cairo_new_path(cr);
     for (double i = 0; i <= w; i += 1.5) {
@@ -362,16 +382,16 @@ static void draw_wave(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y,
       double ends = sin(G_PI * i / w), size = (bar->strong ? 1 : 0.6) * (0.1 + 0.9 * loud) * ends * bar->shown;
       cairo_line_to(cr, x + i, y + h / 2 + sin((i / (k ? 47 : 68) - bar->time * (k ? 1.7 : 1.3)) * 2 * G_PI) * size * (h / 2 - 1.5));
     }
-    color(cr, box, name, k ? 0.3 : 0.05, (k ? 0.4 : 1) * bar->shown);
+    color(cr, c, k ? 0.3 : 0.05, (k ? 0.4 : 1) * bar->shown);
     cairo_set_line_width(cr, k ? 1.2 : 1.8);
     cairo_stroke(cr);
   }
 }
 
-static void draw_bars(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y, double w, double h) {
+static void draw_bars(Bar *bar, cairo_t *cr, double x, double y, double w, double h) {
   int n = MAX(4, w / 6);
   double each = w / n;
-  color(cr, box, bar->blue ? "info" : "accent", 0, 0.7 * bar->shown);
+  color(cr, paint(bar), 0, 0.7 * bar->shown);
   for (int i = 0; i < n; i++) { /* low notes in the middle, high ones at the ends */
     double at = fabs((i + 0.5) / n * 2 - 1) * (BANDS - 1.01);
     int b = at;
@@ -382,7 +402,7 @@ static void draw_bars(Bar *bar, GtkWidget *box, cairo_t *cr, double x, double y,
   cairo_fill(cr);
 }
 
-static gboolean draw(GtkWidget *box, cairo_t *cr, gpointer data) {
+static gboolean draw(G_GNUC_UNUSED GtkWidget *box, cairo_t *cr, gpointer data) {
   Bar *bar = data;
   double x, y, w, h;
   if (bar->shown <= 0 || !tank(bar, &x, &y, &w, &h))
@@ -392,15 +412,154 @@ static gboolean draw(GtkWidget *box, cairo_t *cr, gpointer data) {
   cairo_clip(cr);
   if (is_water(bar)) {
     fit(bar, w);
-    draw_water(bar, box, cr, x, y, w, h);
+    draw_water(bar, cr, x, y, w, h);
   } else if (look_is(bar, "wave")) {
-    draw_wave(bar, box, cr, x, y, w, h);
+    draw_wave(bar, cr, x, y, w, h);
   } else if (look_is(bar, "bars")) {
-    draw_bars(bar, box, cr, x, y, w, h);
+    draw_bars(bar, cr, x, y, w, h);
   }
   cairo_restore(cr);
   cairo_new_path(cr);
   return FALSE; /* then the song and the brackets draw themselves on top */
+}
+
+/* ---- The album cover ---- */
+
+static gboolean frame(GtkWidget *box, GdkFrameClock *clock, gpointer data);
+
+/* Waybar's own picture, as something to paint with */
+static cairo_surface_t *picture(GtkWidget *cover, guint *id, double *w, double *h) {
+  GdkPixbuf *pixbuf = gtk_image_get_pixbuf(GTK_IMAGE(cover));
+  cairo_surface_t *surface = NULL;
+  double sx = 1, sy = 1;
+  if (pixbuf)
+    surface = gdk_cairo_surface_create_from_pixbuf(pixbuf, 1, NULL);
+  else if (gtk_image_get_storage_type(GTK_IMAGE(cover)) == GTK_IMAGE_SURFACE)
+    g_object_get(cover, "surface", &surface, NULL);
+  if (!surface || cairo_surface_get_type(surface) != CAIRO_SURFACE_TYPE_IMAGE) {
+    g_clear_pointer(&surface, cairo_surface_destroy);
+    return NULL;
+  }
+  cairo_surface_get_device_scale(surface, &sx, &sy);
+  *w = cairo_image_surface_get_width(surface) / sx, *h = cairo_image_surface_get_height(surface) / sy;
+  /* Waybar makes a new one on every pause, so tell songs apart by the pixels */
+  cairo_surface_flush(surface);
+  const guchar *pixels = cairo_image_surface_get_data(surface);
+  *id = 2166136261u;
+  for (int i = 0, n = cairo_image_surface_get_stride(surface) * cairo_image_surface_get_height(surface); i < n; i++)
+    *id = (*id ^ pixels[i]) * 16777619u;
+  return surface;
+}
+
+static void rounded(cairo_t *cr, double x, double y, double w, double h, double r) {
+  cairo_new_sub_path(cr);
+  cairo_arc(cr, x + w - r, y + r, r, -G_PI / 2, 0);
+  cairo_arc(cr, x + w - r, y + h - r, r, 0, G_PI / 2);
+  cairo_arc(cr, x + r, y + h - r, r, G_PI / 2, G_PI);
+  cairo_arc(cr, x + r, y + r, r, G_PI, 1.5 * G_PI);
+  cairo_close_path(cr);
+}
+
+/* Draws the cover in place of waybar: rounded, level with the brackets, and in the water */
+static gboolean draw_cover(GtkWidget *cover, cairo_t *cr, gpointer data) {
+  Bar *bar = data;
+  GdkRectangle at;
+  guint id;
+  double w, h, x, y, tw, th;
+  cairo_surface_t *image = picture(cover, &id, &w, &h);
+  if (!image)
+    return FALSE; /* let waybar do it */
+  if (id != bar->picture) { /* another song */
+    g_clear_pointer(&bar->old, cairo_surface_destroy);
+    bar->old = g_steal_pointer(&bar->current);
+    bar->faded = bar->fades && bar->old ? 0 : 1;
+    bar->picture = id;
+    if (!bar->tick && bar->faded < 1)
+      bar->tick = gtk_widget_add_tick_callback(bar->box, frame, bar, NULL);
+  }
+  g_clear_pointer(&bar->current, cairo_surface_destroy);
+  bar->current = image;
+  double cx = gtk_widget_get_allocated_width(cover) / 2.0, cy = gtk_widget_get_allocated_height(cover) / 2.0;
+  gboolean in_tank = tank(bar, &x, &y, &tw, &th) && place(cover, bar->box, &at);
+  if (in_tank)
+    cy = y + th / 2 - at.y;
+  double left = round(cx - w / 2), top = round(cy - h / 2);
+  cx = left + w / 2, cy = top + h / 2;
+
+  cairo_save(cr);
+  cairo_translate(cr, cx, cy + bar->bob);
+  cairo_rotate(cr, bar->tilt);
+  cairo_translate(cr, -cx, -cy);
+  cairo_push_group(cr);
+  if (bar->faded < 1 && bar->old) {
+    cairo_set_source_surface(cr, bar->old, left, top);
+    cairo_paint(cr);
+  }
+  double in = 1 - pow(1 - bar->faded, 3); /* quick at first, then it settles */
+  cairo_save(cr);
+  cairo_translate(cr, cx, cy);
+  cairo_scale(cr, 0.9 + 0.1 * in, 0.9 + 0.1 * in);
+  cairo_translate(cr, -cx, -cy);
+  cairo_set_source_surface(cr, image, left, top);
+  cairo_paint_with_alpha(cr, in);
+  cairo_restore(cr);
+  if (bar->dim > 0) {
+    GdkRGBA c = {0, 0, 0, 1};
+    gtk_style_context_lookup_color(gtk_widget_get_style_context(cover), "background", &c);
+    c.alpha = 0.5 * bar->dim;
+    gdk_cairo_set_source_rgba(cr, &c);
+    cairo_paint(cr);
+  }
+  if (bar->corner > 0) { /* a faint light edge, so dark covers don't melt into the bar */
+    rounded(cr, left + 0.5, top + 0.5, w - 1, h - 1, MAX(0, bar->corner - 0.5));
+    cairo_set_source_rgba(cr, 1, 1, 1, 0.16);
+    cairo_set_line_width(cr, 1);
+    cairo_stroke(cr);
+  }
+  if (bar->dips && in_tank && is_water(bar) && bar->shown > 0 && bar->n > 1 && bar->level > 0) {
+    double depth = th * bar->level * (1 + 0.2 * bar->low) * bar->shown;
+    cairo_save(cr);
+    cairo_translate(cr, cx, cy); /* the water doesn't move with the cover */
+    cairo_rotate(cr, -bar->tilt);
+    cairo_translate(cr, x - at.x - cx, y - at.y - cy - bar->bob);
+    surface(bar, cr, 0, th - depth, depth, th, FALSE);
+    cairo_line_to(cr, tw, th + 4);
+    cairo_line_to(cr, 0, th + 4);
+    cairo_close_path(cr);
+    color(cr, paint(bar), 0, 0.4);
+    cairo_fill(cr);
+    surface(bar, cr, 0, th - depth, depth, th, FALSE);
+    cairo_set_line_width(cr, 1);
+    color(cr, paint(bar), 0.55, 0.7);
+    cairo_stroke(cr);
+    cairo_restore(cr);
+  }
+  cairo_pop_group_to_source(cr);
+  rounded(cr, left, top, w, h, bar->corner);
+  cairo_clip(cr);
+  cairo_paint(cr);
+  cairo_restore(cr);
+  return TRUE;
+}
+
+/* It rides on the water under it. Returns whether it is still moving. */
+static gboolean ride(Bar *bar, double dt) {
+  GdkRectangle at;
+  double x, y, w, h, bob = 0, tilt = 0, dim = bar->dims && !bar->playing;
+  if (bar->floats && is_water(bar) && bar->n > 1 && bar->level > 0 && place(bar->cover, bar->box, &at) &&
+      tank(bar, &x, &y, &w, &h)) {
+    double middle = at.x + at.width / 2.0 - x, l = height_at(bar, MAX(0, middle - 9)), r = height_at(bar, middle + 9);
+    bob = CLAMP(-(l + r) / 2 * 0.45, -1.5, 1.5) * bar->shown;
+    tilt = CLAMP(-(r - l) / 18 * 0.35, -0.09, 0.09) * bar->shown;
+  }
+  bar->bob += (bob - bar->bob) * MIN(1, dt * 7); /* it is heavy, so it follows slowly */
+  bar->tilt += (tilt - bar->tilt) * MIN(1, dt * 6);
+  bar->dim += (dim - bar->dim) * MIN(1, dt * 7);
+  bar->faded = MIN(1, bar->faded + dt / 0.35);
+  if (fabs(dim - bar->dim) > 0.01 || bar->faded < 1 || fabs(bar->bob - bob) > 0.05 || fabs(bar->tilt - tilt) > 0.003)
+    return TRUE;
+  bar->dim = dim, bar->bob = bob, bar->tilt = tilt;
+  return FALSE;
 }
 
 /* ---- Moving ---- */
@@ -454,12 +613,13 @@ static gboolean frame(GtkWidget *box, GdkFrameClock *clock, gpointer data) {
     for (int i = 0; i < bar->n; i++)
       moved = MAX(moved, MAX(fabs(bar->up[i]), fabs(bar->speed[i]) / 10));
   }
+  gboolean riding = bar->cover && ride(bar, dt);
   if (tank(bar, &x, &y, &w, &h)) {
     double from = bar->w ? MIN(bar->x, x) : x, end = bar->w ? MAX(bar->x + bar->w, x + w) : x + w;
     gtk_widget_queue_draw_area(box, from - 16, 0, end - from + 32, gtk_widget_get_allocated_height(box) + 16);
     bar->x = x, bar->w = w;
   }
-  if (bar->playing || bar->shown != to || bar->level != level || (to && moved > 0.15))
+  if (riding || bar->playing || bar->shown != to || bar->level != level || (to && moved > 0.15))
     return G_SOURCE_CONTINUE;
   bar->tick = 0, bar->last = 0;
   return G_SOURCE_REMOVE;
@@ -479,7 +639,8 @@ static gboolean check(gpointer data) {
   gboolean on = !look_is(bar, "off") && bar->media && gtk_widget_get_mapped(bar->media);
   bar->playing = on && gtk_style_context_has_class(gtk_widget_get_style_context(bar->media), "playing");
   count_listener(bar, bar->playing);
-  if (bar->box && !bar->tick && (bar->playing || (bar->shown > 0) != (bar->still && on && is_water(bar)) ||
+  gboolean cover = bar->cover && (bar->dim != (bar->dims && !bar->playing) || bar->faded < 1);
+  if (bar->box && !bar->tick && (bar->playing || cover || (bar->shown > 0) != (bar->still && on && is_water(bar)) ||
                                   (bar->shown > 0 && bar->level != level_wanted(bar))))
     bar->tick = gtk_widget_add_tick_callback(bar->box, frame, bar, NULL);
   return G_SOURCE_CONTINUE;
@@ -497,6 +658,10 @@ static void keep(GtkWidget **at, GtkWidget *w) {
 
 static void find(GtkWidget *w, gpointer data) {
   Bar *bar = data;
+  if (GTK_IS_IMAGE(w) && !strcmp(gtk_widget_get_name(gtk_widget_get_parent(w)), "image")) {
+    keep(&bar->cover, w); /* other modules have an empty image too */
+    return;
+  }
   const char *name = gtk_widget_get_name(w);
   if (!strcmp(name, "custom-open") && !bar->media)
     keep(&bar->open, w); /* the last one before the song */
@@ -516,11 +681,13 @@ static void read_settings(Bar *bar) {
   if (test)
     text = g_strdup(test);
   else if (!g_file_get_contents(path, &text, NULL, NULL))
-    text = g_strdup("water drops strong");
+    text = g_strdup("water drops strong volume round dips dims fades");
   char **words = g_strsplit_set(text, " \n", -1);
   g_strlcpy(bar->look, words[0] ? words[0] : "off", sizeof bar->look);
 #define HAS(name) g_strv_contains((const char *const *)words, name)
-  bar->blue = HAS("blue"), bar->drops = HAS("drops"), bar->strong = HAS("strong"), bar->still = HAS("still"), bar->by_volume = HAS("volume");
+  bar->opposite = HAS("opposite"), bar->drops = HAS("drops"), bar->strong = HAS("strong"), bar->still = HAS("still"), bar->by_volume = HAS("volume");
+  bar->corner = HAS("round") ? 2 : 1;
+  bar->dips = HAS("dips"), bar->floats = HAS("floats"), bar->dims = HAS("dims"), bar->fades = HAS("fades");
   g_strfreev(words);
   g_free(text);
   g_free(path);
@@ -550,6 +717,9 @@ static gboolean start(gpointer data) {
     box = gtk_widget_get_parent(box);
   keep(&bar->box, box);
   bar->handler = g_signal_connect(box, "draw", G_CALLBACK(draw), bar);
+  if (bar->cover) {
+    bar->cover_handler = g_signal_connect(bar->cover, "draw", G_CALLBACK(draw_cover), bar);
+  }
   bar->slow = g_timeout_add(200, check, bar);
   return G_SOURCE_REMOVE;
 }
@@ -579,9 +749,13 @@ void wbcffi_deinit(void *data) {
       gtk_widget_remove_tick_callback(bar->box, bar->tick);
     g_signal_handler_disconnect(bar->box, bar->handler);
   }
-  GtkWidget **all[] = {&bar->box, &bar->open, &bar->close, &bar->media, &bar->volume};
+  if (bar->cover && bar->cover_handler)
+    g_signal_handler_disconnect(bar->cover, bar->cover_handler);
+  GtkWidget **all[] = {&bar->box, &bar->open, &bar->close, &bar->media, &bar->volume, &bar->cover};
   for (size_t i = 0; i < G_N_ELEMENTS(all); i++)
     keep(all[i], NULL);
+  g_clear_pointer(&bar->current, cairo_surface_destroy);
+  g_clear_pointer(&bar->old, cairo_surface_destroy);
   g_clear_object(&bar->watch);
   g_free(bar);
 }
