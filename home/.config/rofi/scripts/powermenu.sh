@@ -23,7 +23,7 @@ no='No'
 
 # Rofi CMD
 rofi_cmd() {
-	rofi -dmenu \
+	~/.config/rofi/helper/rofi.sh -dmenu \
 		-p "󰐥  $host" \
 		-mesg "Uptime: $uptime" \
 		-theme "$theme"
@@ -31,15 +31,11 @@ rofi_cmd() {
 
 # Confirmation CMD
 confirm_cmd() {
-	rofi -theme-str 'window {location: center; anchor: center; fullscreen: false; width: 250px;}' \
-		-theme-str 'mainbox {children: [ "message", "listview" ];}' \
-		-theme-str 'listview {columns: 2; lines: 1;}' \
-		-theme-str 'element-text {horizontal-align: 0.5;}' \
-		-theme-str 'textbox {horizontal-align: 0.5;}' \
+	~/.config/rofi/helper/rofi.sh \
 		-dmenu \
 		-p 'Confirmation' \
 		-mesg 'Are you Sure?' \
-		-theme "$theme"
+		-theme ~/.config/rofi/themes/confirm.rasi
 }
 
 # Ask for confirmation

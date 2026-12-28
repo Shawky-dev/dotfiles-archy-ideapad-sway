@@ -10,7 +10,7 @@ theme="$HOME/.config/rofi/themes/menu.rasi"
 DIR="$HOME/Documents/cheatsheets"
 
 # Get list of files
-selected=$(ls "$DIR" | rofi \
+selected=$(ls "$DIR" | ~/.config/rofi/helper/rofi.sh \
     -dmenu -i -p "󰈙  Cheatsheets" \
     -theme "$theme")
 

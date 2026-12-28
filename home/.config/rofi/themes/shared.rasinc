@@ -1,6 +1,10 @@
 /**
  * Rofi : shared look for every menu (imported by the themes in this folder)
- * Colours come from the current theme (~/scripts/display/theme.py).
+ * Colours and the wallpaper strip on top come from the current theme
+ * (~/scripts/display/theme.py), so they change with it.
+ *
+ * New menu: nothing to do, config.rasi uses menu.rasi by default. For its own layout,
+ * make a theme here that imports this file. Start it with ../helper/rofi.sh for motion.
  **/
 
 @import "~/.local/state/theme/rofi.rasi"
@@ -16,32 +20,36 @@ window {
     location:         center;
     anchor:           center;
     width:            560px;
-    border:           2px solid;
-    border-color:     @accent;
+    border:           1px solid;
+    border-color:     @muted;
     border-radius:    5px;   /* window corner radius */
-    background-color: @background;
+    background-color: @pane;
 }
 
 mainbox {
-    padding:  20px;
-    spacing:  14px;
-    children: [ "prompt", "inputbar", "listview", "message" ];
+    children: [ "inputbar", "listview", "message" ];
 }
 
-/* Title line; its text is rofi's -p prompt */
-prompt {
-    font:       "Iosevka Nerd Font Mono Bold 13";
-    text-color: @foreground;
-    padding:    0px 4px;
-}
-
-/* Search bar */
+/* A strip of the wallpaper with the search box on it. The picture is as wide as the menu
+ * and a quarter as high, so narrow menus need less padding above the box. */
 inputbar {
-    padding:          10px 16px;
-    spacing:          12px;
-    border-radius:    5px;
-    background-color: @surface;
-    children:         [ "textbox-search", "entry" ];
+    padding:          84px 14px 14px;
+    border-radius:    4px 4px 0px 0px;
+    background-image: @banner;
+    children:         [ "searchbox" ];
+}
+searchbox {
+    orientation:      horizontal;
+    spacing:          14px;
+    padding:          10px 14px;
+    border-radius:    4px;
+    background-color: @glass;
+    children:         [ "prompt", "entry" ];
+}
+/* The menu's name; its text is rofi's -p prompt */
+prompt {
+    font:       "Iosevka Nerd Font Mono Bold 12";
+    text-color: @bright;
 }
 textbox-search {
     content:    "󰍉";
@@ -55,29 +63,30 @@ entry {
 }
 
 listview {
+    background-color: @list-mark;   /* invisible; tells rofi-helper.c where the list is */
     lines:        8;
     dynamic:      true;
     fixed-height: false;
     scrollbar:    false;
-    spacing:      4px;
+    spacing:      2px;
+    padding:      10px 14px 14px;
 }
 
 element {
-    children:      [ "element-text" ];   /* launcher.rasi adds element-icon */
+    children:      [ "element-text" ];   /* some menus add element-icon */
     spacing:       12px;
     padding:       10px 14px;
-    border:        0px 0px 0px 3px;
+    border:        0px;
     border-radius: 4px;
-    border-color:  transparent;
     cursor:        pointer;
 }
 element normal.normal, element alternate.normal {
     background-color: transparent;
 }
-/* Selected row: raised surface with an accent bar on the left */
+/* Selected row: solid accent */
 element selected.normal {
-    background-color: @surface;
-    border-color:     @accent;
+    background-color: @selected;
+    text-color:       @bright;
 }
 element-text {
     text-color:     inherit;
@@ -86,7 +95,10 @@ element-text {
 }
 
 message {
-    padding: 0px 4px;
+    padding: 0px 18px 14px;
+}
+error-message {
+    padding: 18px;
 }
 textbox {
     text-color: @subtle;

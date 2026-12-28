@@ -3,6 +3,6 @@
 @import "~/.config/rofi/themes/shared.rasinc"
 
 window   { width: 640px; }
-mainbox  { children: [ "prompt", "listview", "message" ]; }
+searchbox { children: [ "prompt" ]; }
 listview { columns: 5; lines: 1; spacing: 8px; }
 element-text { horizontal-align: 0.5; }

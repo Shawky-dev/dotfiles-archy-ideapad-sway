@@ -8,6 +8,8 @@
     foreground: {{text}};
     bright:     {{bright}};
     accent:     {{accent}};
+    selected:   {{accent}}fe;       /* this and list-mark are found by rofi-helper.c */
+    list-mark:  #00000001;
     banner:     url("{{banner}}", width);
     match:      bold {{notice}};
 }

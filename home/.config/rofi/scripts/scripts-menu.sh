@@ -65,7 +65,7 @@ top_entries() {
 
 # Rofi CMD
 rofi_cmd() {
-	rofi -dmenu -i -no-custom \
+	~/.config/rofi/helper/rofi.sh -dmenu -i -no-custom \
 		-p "$1" \
 		-display-columns 1,2 -display-column-separator $'\t' \
 		-kb-accept-alt '' -kb-accept-custom '' \
@@ -78,7 +78,7 @@ rofi_cmd() {
 ask_args() {
 	local choices
 	choices="$(grep -m1 -oP '^#\s*rofi-args:\s*\K.*' "$1" | tr '|' '\n' | sed 's/^ *//;s/ *$//')"
-	printf '%s' "$choices" | rofi -dmenu -i \
+	printf '%s' "$choices" | ~/.config/rofi/helper/rofi.sh -dmenu -i \
 		-p "$(basename "$1") >" \
 		-theme-str 'entry {placeholder: "type arguments...";}' \
 		-theme "$theme"

@@ -34,7 +34,7 @@ FALLBACK = {
 }
 REQUIRED = ["background", "surface", "muted", "soft", "text", "bright", "accent",
             "info", "good", "notice", "warning", "danger"]
-BANNER = "1120x284"  # launcher banner, twice its size on screen so it stays sharp when zoomed
+BANNER = "1120x284"  # menu banner, twice its size on screen so it stays sharp when zoomed
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -94,12 +94,12 @@ def render(theme):
 
 
 def make_banner(theme):
-    """Cut the launcher banner out of the wallpaper."""
+    """Cut the strip shown above every rofi menu out of the wallpaper."""
     crop = ["-crop", theme["banner_crop"], "+repage"] if theme["banner_crop"] else []
     tmp = STATE / ".banner.new.png"
     if quiet("magick", theme["wallpaper"], *crop, "-resize", f"{BANNER}^", "-gravity", "center",
              "-extent", BANNER, str(tmp)):
-        print("Couldn't make the launcher banner from the wallpaper", file=sys.stderr)
+        print("Couldn't make the menu banner from the wallpaper", file=sys.stderr)
     else:
         tmp.replace(STATE / "banner.png")
 
@@ -244,7 +244,7 @@ def menu():
     for name in all_names:
         data = tomllib.loads(theme_file(name).read_text())
         rows.append(f"{name}\0icon\x1f{Path(data.get('wallpaper', '')).expanduser()}")
-    args = ["rofi", "-dmenu", "-i", "-no-custom", "-show-icons", "-format", "i", "-p", "󰏘  Themes",
+    args = [str(HOME / ".config/rofi/helper/rofi.sh"), "-dmenu", "-i", "-no-custom", "-show-icons", "-format", "i", "-p", "󰏘  Themes",
             "-theme", str(HOME / ".config/rofi/themes/menu.rasi"),
             "-theme-str", 'element { children: [ "element-icon", "element-text" ]; } element-icon { size: 72px; }']
     if current() in all_names:

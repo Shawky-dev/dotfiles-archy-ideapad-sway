@@ -9,3 +9,5 @@ window {
     x-offset: -12px;
     y-offset: 40px;
 }
+
+inputbar { padding: 50px 14px 14px; }

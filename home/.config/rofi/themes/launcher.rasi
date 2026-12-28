@@ -1,4 +1,4 @@
-/** Rofi : App launcher (scripts/launcher.sh): a strip of the wallpaper above the list **/
+/** Rofi : App launcher (scripts/launcher.sh) **/
 
 configuration {
     modi:                "drun";
@@ -8,50 +8,13 @@ configuration {
 
 @import "~/.config/rofi/themes/shared.rasinc"
 
-window {
-    border:           1px solid;
-    border-color:     @muted;
-    background-color: @pane;
-}
-mainbox {
-    padding:  0px;
-    spacing:  0px;
-    children: [ "inputbar", "listview" ];
-}
-
-/* The banner, cut from the wallpaper by ~/scripts/display/theme.py */
-inputbar {
-    padding:          84px 14px 14px;
-    border-radius:    4px 4px 0px 0px;
-    background-color: transparent;
-    background-image: @banner;
-    children:         [ "searchbox" ];
-}
-searchbox {
-    orientation:      horizontal;
-    spacing:          12px;
-    padding:          10px 14px;
-    border-radius:    4px;
-    background-color: @glass;
-    children:         [ "textbox-search", "entry" ];
-}
-entry { placeholder: "Search apps"; }
-
-listview {
-    lines:   7;
-    spacing: 2px;
-    padding: 10px 14px 14px;
-}
+searchbox { children: [ "textbox-search", "entry" ]; }
+entry     { placeholder: "Search apps"; }
+listview  { lines: 7; }
 
 element {
     children:      [ "element-icon", "element-text" ];
     padding:       9px 12px;
-    border:        0px;
-    border-radius: 4px;
-}
-element selected.normal {
-    background-color: @accent;
-    text-color:       @bright;
 }
 element-icon { size: 22px; vertical-align: 0.5; }
 element-text { highlight: bold; }

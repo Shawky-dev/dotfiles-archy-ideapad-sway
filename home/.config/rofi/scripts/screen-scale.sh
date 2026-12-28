@@ -61,7 +61,7 @@ screen_menu() {
 		done
 		labels+=("  Back"); actions+=(back)
 
-		row="$(printf '%s\n' "${labels[@]}" | rofi -dmenu -i -format i \
+		row="$(printf '%s\n' "${labels[@]}" | ~/.config/rofi/helper/rofi.sh -dmenu -i -format i \
 			-selected-row "$row" -no-custom \
 			-p "󰍹  $name · $z%" -theme "$theme")" || exit 0
 		[[ ${actions[row]} == back ]] && return
@@ -79,7 +79,7 @@ main_menu() {
 		done < <(outputs)
 		labels+=("󰑓  Reset all to 100%")
 
-		choice="$(printf '%s\n' "${labels[@]}" | rofi -dmenu -i -format i -no-custom \
+		choice="$(printf '%s\n' "${labels[@]}" | ~/.config/rofi/helper/rofi.sh -dmenu -i -format i -no-custom \
 			-p "󰍹  Screen scale" -theme "$theme")" || exit 0
 		if (( choice == ${#names[@]} )); then
 			rm -f "$state"

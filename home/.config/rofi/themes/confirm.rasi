@@ -1,0 +1,17 @@
+/** Rofi : Yes/No question; the question is rofi's -mesg **/
+
+@import "~/.config/rofi/themes/shared.rasinc"
+
+window       { width: 300px; }
+mainbox      { children: [ "banner-strip", "message", "listview" ]; }
+banner-strip {
+    padding:          28px 0px;
+    border-radius:    4px 4px 0px 0px;
+    background-image: @banner;
+    children:         [ ];
+    expand:           false;
+}
+message      { padding: 16px 18px 4px; }
+textbox      { horizontal-align: 0.5; text-color: @foreground; }
+listview     { columns: 2; lines: 1; spacing: 8px; }
+element-text { horizontal-align: 0.5; }

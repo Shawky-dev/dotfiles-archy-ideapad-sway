@@ -59,6 +59,7 @@ bindsym --to-code {
     $mod+Mod1+l exec ~/.config/rofi/scripts/powermenu.sh
     $mod+x exec ~/.config/rofi/scripts/scripts-menu.sh
     $mod+t exec ~/scripts/display/theme.py menu
+    $mod+Shift+a exec ~/.config/rofi/scripts/animations.py
     $mod+Shift+v exec ~/.config/rofi/scripts/clipboard.py
     $mod+Shift+h exec ~/.config/rofi/scripts/cheatsheet.sh
     $mod+Shift+w exec ~/.config/rofi/scripts/sessions.sh

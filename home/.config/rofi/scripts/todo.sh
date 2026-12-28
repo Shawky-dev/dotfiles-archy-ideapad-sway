@@ -27,11 +27,12 @@ while true; do
     choice=$(for l in "${lines[@]}"; do
         text=${l#*:}
         [[ $text == "- [ ] "* ]] && echo "☐  ${text:6}" || echo "☑  ${text:6}"
-    done | rofi -dmenu -i -p "󰄵  Todo" -format 'i s' -selected-row "$row" ${monitor:+-m "$monitor"} \
+    done | ~/.config/rofi/helper/rofi.sh -dmenu -i -p "󰄵  Todo" -format 'i s' -selected-row "$row" ${monitor:+-m "$monitor"} \
         -mesg "$hints" \
         -kb-delete-entry "" -kb-custom-1 "Shift+Delete" -kb-custom-2 "Alt+x" -kb-custom-3 "Alt+Up" -kb-custom-4 "Alt+Down" \
         -theme "$theme")
     code=$?
+    export ROFI_ANIMATE=move  # it reopens after every change: only open with motion once
 
     idx=${choice%% *}
     typed=${choice#* }

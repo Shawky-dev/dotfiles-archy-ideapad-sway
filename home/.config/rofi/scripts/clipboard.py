@@ -59,7 +59,7 @@ def main():
         if old not in used:
             old.unlink()
 
-    p = sp.run(["rofi", "-dmenu", "-i", "-markup-rows", "-show-icons", "-no-custom", "-p", "󰅌  Clipboard",
+    p = sp.run([str(Path.home() / ".config/rofi/helper/rofi.sh"), "-dmenu", "-i", "-markup-rows", "-show-icons", "-no-custom", "-p", "󰅌  Clipboard",
                 "-format", "i", "-kb-delete-entry", "", "-kb-custom-1", "Shift+Delete", "-theme", str(THEME)],
                input="\n".join(rows).encode(), stdout=sp.PIPE)
     choice = p.stdout.strip()

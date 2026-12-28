@@ -264,19 +264,15 @@ def do_restore(sway, name):
     notify(f'󰕰  Restored {name}', f"didn't come back: {escape(', '.join(missing))}" if missing else icons)
 
 
-def rofi(lines, prompt, *args):
-    p = sp.run(['rofi', '-dmenu', '-i', '-p', prompt, '-theme', THEME, *args],
+def rofi(lines, prompt, *args, theme=THEME):
+    p = sp.run([os.path.expanduser('~/.config/rofi/helper/rofi.sh'), '-dmenu', '-i', '-p', prompt, '-theme', theme, *args],
                input='\n'.join(lines), capture_output=True, text=True)
     return p.returncode, p.stdout.strip()
 
 
 def confirm(question):
     _, ans = rofi(['Yes', 'No'], 'Confirmation', '-mesg', question, '-no-custom', '-selected-row', '1',
-                  '-theme-str', 'window {width: 250px;}',
-                  '-theme-str', 'mainbox {children: [ "message", "listview" ];}',
-                  '-theme-str', 'listview {columns: 2; lines: 1;}',
-                  '-theme-str', 'element-text {horizontal-align: 0.5;}',
-                  '-theme-str', 'textbox {horizontal-align: 0.5;}')
+                  theme=THEME.replace('sessions.rasi', 'confirm.rasi'))
     return ans == 'Yes'
 
 
