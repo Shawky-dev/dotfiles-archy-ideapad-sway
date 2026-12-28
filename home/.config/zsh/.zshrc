@@ -150,3 +150,6 @@ ros2-connect(){
 ros2-clean(){
   docker rm -f ros2
 }
+
+# bun completions
+[ -s "/home/shawky/.bun/_bun" ] && source "/home/shawky/.bun/_bun"
