@@ -30,7 +30,6 @@ PACMAN_PACKAGES=(
     network-manager-applet
     blueman
     bluez-utils
-    sway
     swaybg
     swaylock
     swayidle
@@ -105,6 +104,7 @@ PACMAN_PACKAGES=(
 )
 
 REQUIRED_AUR_PACKAGES=(
+    swayfx
     fzf-tab-git
     visual-studio-code-bin
     blueberry

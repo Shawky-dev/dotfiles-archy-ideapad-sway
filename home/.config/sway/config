@@ -131,6 +131,9 @@ client.urgent           #962b1f #1d2021 #d5c4a1 #962b1f #962b1f
 client.placeholder      #665c54 #1d2021 #665c54 #665c54 #665c54
 client.background       #1d2021
 
+# Rounded corners, shadows and blur (SwayFX only)
+include ~/.config/sway/fx.conf
+
 ### Window rules (app_id = Wayland apps, class = XWayland apps)
 for_window [app_id="(?i)zathura"] floating enable, resize set 1200 900, move position center
 for_window [app_id="(?i)pavucontrol"] floating enable, resize set 800 500, move position center
