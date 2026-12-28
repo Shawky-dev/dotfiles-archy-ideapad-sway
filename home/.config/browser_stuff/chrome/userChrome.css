@@ -1,0 +1,72 @@
+/* Gruvbox, matched to i3 / polybar / rofi / dunst */
+#TabsToolbar { display: none !important; }
+#sidebar-panel-header { display: none !important; }
+#sidebar-box { padding-inline-start: 0px !important; }
+
+:root {
+	--gb-bg:      #1d2021;
+	--gb-bg-alt:  #3c3836;
+	--gb-gray1:   #504945;
+	--gb-gray2:   #665c54;
+	--gb-fg:      #d5c4a1;
+	--gb-fg-hi:   #ebdbb2;
+	--gb-accent:  #962b1f;
+	--gb-red:     #fb4934;
+	--gb-blue:    #83a598;
+
+	--toolbox-bgcolor: var(--gb-bg) !important;
+	--toolbox-bgcolor-inactive: var(--gb-bg) !important;
+	--toolbox-textcolor: var(--gb-fg) !important;
+	--toolbox-textcolor-inactive: var(--gb-gray2) !important;
+	--toolbar-bgcolor: var(--gb-bg) !important;
+	--toolbar-color: var(--gb-fg) !important;
+	--toolbar-field-background-color: var(--gb-bg-alt) !important;
+	--toolbar-field-focus-background-color: var(--gb-bg-alt) !important;
+	--toolbar-field-color: var(--gb-fg) !important;
+	--toolbar-field-focus-color: var(--gb-fg-hi) !important;
+	--toolbar-field-focus-border-color: var(--gb-accent) !important;
+	--focus-outline-color: var(--gb-accent) !important;
+	--arrowpanel-background: var(--gb-bg) !important;
+	--arrowpanel-color: var(--gb-fg) !important;
+	--arrowpanel-border-color: var(--gb-gray2) !important;
+	--panel-separator-color: var(--gb-gray1) !important;
+	--toolbarbutton-hover-background: var(--gb-bg-alt) !important;
+	--toolbarbutton-active-background: var(--gb-gray1) !important;
+	--urlbarView-highlight-background: var(--gb-accent) !important;
+	--urlbarView-highlight-color: var(--gb-fg-hi) !important;
+	--urlbarView-hover-background: var(--gb-bg-alt) !important;
+	--chrome-content-separator-color: var(--gb-gray1) !important;
+	--sidebar-background-color: var(--gb-bg) !important;
+	--sidebar-text-color: var(--gb-fg) !important;
+	--sidebar-border-color: var(--gb-gray1) !important;
+	--tab-loading-fill: var(--gb-accent) !important;
+	--color-accent-primary: var(--gb-accent) !important;
+
+	/* max 2px corners */
+	--toolbarbutton-border-radius: 2px !important;
+	--arrowpanel-border-radius: 2px !important;
+	--tab-border-radius: 2px !important;
+}
+
+#urlbar-background { border-radius: 2px !important; }
+#urlbar[focused] > #urlbar-background { outline: 2px solid var(--gb-accent) !important; outline-offset: -2px !important; }
+
+::selection { background-color: var(--gb-accent) !important; color: var(--gb-fg-hi) !important; }
+
+/* cap every corner at 2px */
+* { border-radius: 2px !important; }
+
+/* force backgrounds; the system (GTK) theme ignores the variables above */
+#navigator-toolbox, #nav-bar, #PersonalToolbar, #titlebar,
+#browser, #sidebar-box, #sidebar-main, #tabbrowser-tabbox, #tabbrowser-tabpanels {
+	background-color: var(--gb-bg) !important;
+	background-image: none !important;
+	color: var(--gb-fg) !important;
+}
+#navigator-toolbox { border-bottom: 1px solid var(--gb-gray1) !important; }
+#sidebar-splitter, .sidebar-splitter {
+	background-color: var(--gb-gray1) !important;
+	border: none !important;
+	width: 1px !important;
+	min-width: 1px !important;
+}

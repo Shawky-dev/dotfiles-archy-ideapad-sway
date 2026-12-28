@@ -1,0 +1,192 @@
+/* Gruvbox for about: pages, matched to i3 / polybar / rofi / dunst */
+@-moz-document url-prefix("about:") {
+	body {
+		background-color: #1d2021 !important;
+		color: #d5c4a1 !important;
+	}
+
+	* {
+		border-radius: 2px !important;
+	}
+
+	button:hover, .button:hover {
+		background-color: #962b1f !important;
+		color: #ebdbb2 !important;
+	}
+
+	::selection {
+		background-color: #962b1f !important;
+		color: #ebdbb2 !important;
+	}
+
+	* {
+		--text-color:                           #d5c4a1 !important;
+		--text-color-deemphasized:              #a89984 !important;
+		--link-color:                           #83a598 !important;
+		--link-color-hover:                     #8ec07c !important;
+		--link-color-active:                    #8ec07c !important;
+		--color-accent-primary:                 #962b1f !important;
+		--color-accent-primary-hover:           #b33a2b !important;
+		--color-accent-primary-active:          #fb4934 !important;
+		--color-accent-secondary:               #665c54 !important;
+		--button-text-color-primary:            #ebdbb2 !important;
+		--focus-outline-color:                  #962b1f !important;
+	}
+
+	* {
+		--color-blue-0: #83a598 !important;
+		--color-blue-10: #83a598 !important;
+		--color-blue-20: #83a598 !important;
+		--color-blue-30: #83a598 !important;
+		--color-blue-40: #83a598 !important;
+		--color-blue-50: #83a598 !important;
+		--color-blue-60: #83a598 !important;
+		--color-blue-70: #83a598 !important;
+		--color-blue-80: #83a598 !important;
+		--color-blue-90: #83a598 !important;
+		--color-cyan-0: #8ec07c !important;
+		--color-cyan-10: #8ec07c !important;
+		--color-cyan-20: #8ec07c !important;
+		--color-cyan-30: #8ec07c !important;
+		--color-cyan-40: #8ec07c !important;
+		--color-cyan-50: #8ec07c !important;
+		--color-cyan-60: #8ec07c !important;
+		--color-cyan-70: #8ec07c !important;
+		--color-cyan-80: #8ec07c !important;
+		--color-cyan-90: #8ec07c !important;
+		--color-green-0: #b8bb26 !important;
+		--color-green-10: #b8bb26 !important;
+		--color-green-20: #b8bb26 !important;
+		--color-green-30: #b8bb26 !important;
+		--color-green-40: #b8bb26 !important;
+		--color-green-50: #b8bb26 !important;
+		--color-green-60: #b8bb26 !important;
+		--color-green-70: #b8bb26 !important;
+		--color-green-80: #b8bb26 !important;
+		--color-green-90: #b8bb26 !important;
+		--color-orange-0: #fe8019 !important;
+		--color-orange-10: #fe8019 !important;
+		--color-orange-20: #fe8019 !important;
+		--color-orange-30: #fe8019 !important;
+		--color-orange-40: #fe8019 !important;
+		--color-orange-50: #fe8019 !important;
+		--color-orange-60: #fe8019 !important;
+		--color-orange-70: #fe8019 !important;
+		--color-orange-80: #fe8019 !important;
+		--color-orange-90: #fe8019 !important;
+		--color-pink-0: #d3869b !important;
+		--color-pink-10: #d3869b !important;
+		--color-pink-20: #d3869b !important;
+		--color-pink-30: #d3869b !important;
+		--color-pink-40: #d3869b !important;
+		--color-pink-50: #d3869b !important;
+		--color-pink-60: #d3869b !important;
+		--color-pink-70: #d3869b !important;
+		--color-pink-80: #d3869b !important;
+		--color-pink-90: #d3869b !important;
+		--color-purple-0: #d3869b !important;
+		--color-purple-10: #d3869b !important;
+		--color-purple-20: #d3869b !important;
+		--color-purple-30: #d3869b !important;
+		--color-purple-40: #d3869b !important;
+		--color-purple-50: #d3869b !important;
+		--color-purple-60: #d3869b !important;
+		--color-purple-70: #d3869b !important;
+		--color-purple-80: #d3869b !important;
+		--color-purple-90: #d3869b !important;
+		--color-violet-0: #d3869b !important;
+		--color-violet-10: #d3869b !important;
+		--color-violet-20: #d3869b !important;
+		--color-violet-30: #d3869b !important;
+		--color-violet-40: #d3869b !important;
+		--color-violet-50: #d3869b !important;
+		--color-violet-60: #d3869b !important;
+		--color-violet-70: #d3869b !important;
+		--color-violet-80: #d3869b !important;
+		--color-violet-90: #d3869b !important;
+		--color-violet-desaturated-0: #d3869b !important;
+		--color-violet-desaturated-10: #d3869b !important;
+		--color-violet-desaturated-20: #d3869b !important;
+		--color-violet-desaturated-30: #d3869b !important;
+		--color-violet-desaturated-40: #d3869b !important;
+		--color-violet-desaturated-50: #d3869b !important;
+		--color-violet-desaturated-60: #d3869b !important;
+		--color-violet-desaturated-70: #d3869b !important;
+		--color-violet-desaturated-80: #d3869b !important;
+		--color-violet-desaturated-90: #d3869b !important;
+		--color-red-0: #fb4934 !important;
+		--color-red-10: #fb4934 !important;
+		--color-red-20: #fb4934 !important;
+		--color-red-30: #fb4934 !important;
+		--color-red-40: #fb4934 !important;
+		--color-red-50: #fb4934 !important;
+		--color-red-60: #fb4934 !important;
+		--color-red-70: #fb4934 !important;
+		--color-red-80: #fb4934 !important;
+		--color-red-90: #fb4934 !important;
+		--color-yellow-0: #fabd2f !important;
+		--color-yellow-10: #fabd2f !important;
+		--color-yellow-20: #fabd2f !important;
+		--color-yellow-30: #fabd2f !important;
+		--color-yellow-40: #fabd2f !important;
+		--color-yellow-50: #fabd2f !important;
+		--color-yellow-60: #fabd2f !important;
+		--color-yellow-70: #fabd2f !important;
+		--color-yellow-80: #fabd2f !important;
+		--color-yellow-90: #fabd2f !important;
+		--color-gray-0: #fbf1c7 !important;
+		--color-gray-05: #f2e5bc !important;
+		--color-gray-10: #ebdbb2 !important;
+		--color-gray-15: #e0d0a8 !important;
+		--color-gray-20: #d5c4a1 !important;
+		--color-gray-25: #c9b997 !important;
+		--color-gray-30: #bdae93 !important;
+		--color-gray-35: #a89984 !important;
+		--color-gray-40: #928374 !important;
+		--color-gray-45: #7c6f64 !important;
+		--color-gray-50: #665c54 !important;
+		--color-gray-55: #5a524c !important;
+		--color-gray-60: #504945 !important;
+		--color-gray-65: #45403d !important;
+		--color-gray-70: #3c3836 !important;
+		--color-gray-75: #32302f !important;
+		--color-gray-80: #282828 !important;
+		--color-gray-85: #1d2021 !important;
+		--color-gray-90: #1a1c1d !important;
+	}
+
+	* {
+		--background-color-box:                 #282828 !important;
+		--background-color-box-info:            #282828 !important;
+		--background-color-information:         #3c3836 !important;
+		--background-color-canvas:              #1d2021 !important;
+		--border-color:                         #504945 !important;
+		--border-color-deemphasized:            #3c3836 !important;
+		--border-radius-small:                  2px !important;
+		--border-radius-medium:                 2px !important;
+		--button-background-color:              #3c3836 !important;
+		--button-background-color-hover:        #504945 !important;
+		--button-background-color-muted:        #3c3836 !important;
+		--button-text-color-ghost-disabled:     #7c6f64 !important;
+		--table-row-background-color-alternate: #282828 !important;
+		--text-color-accent-primary-selected:   #ebdbb2 !important;
+		--in-content-page-background:           #1d2021 !important;
+		--in-content-page-color:                #d5c4a1 !important;
+		--in-content-box-background:            #282828 !important;
+	}
+
+	* {
+		--table-background-color:           var(--background-color-box) !important;
+		--table-border-color:               var(--border-color) !important;
+		--table-header-background-color:    #3c3836 !important;
+		--table-row-background-color:       var(--background-color-canvas) !important;
+	}
+
+	/* new tab / home */
+	* {
+		--newtab-background-color:          #1d2021 !important;
+		--newtab-background-color-secondary:#282828 !important;
+		--newtab-text-primary-color:        #d5c4a1 !important;
+		--newtab-primary-action-background: #962b1f !important;
+	}
+}

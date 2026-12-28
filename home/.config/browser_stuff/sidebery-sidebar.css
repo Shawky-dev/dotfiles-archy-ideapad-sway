@@ -1,0 +1,42 @@
+/* Gruvbox for Sidebery — paste into Sidebery settings > Styles editor > Sidebar */
+#root.root {
+	--tabs-height: 32px;
+	--tabs-inner-gap: 6px;
+	--tabs-margin: 3px;
+	--tabs-font: 13px "Iosevka Nerd Font Mono";
+	--tabs-count-font: 11px "Iosevka Nerd Font Mono";
+	--general-margin: 3px;
+	--general-border-radius: 2px;
+
+	--frame-bg: #1d2021;
+	--frame-fg: #d5c4a1;
+	--toolbar-bg: #1d2021;
+	--toolbar-fg: #d5c4a1;
+	--acc-i-fg: #962b1f;
+	--s-frame-bg: #282828;
+	--s-frame-fg: #d5c4a1;
+	--tabs-fg: #d5c4a1;
+	--tabs-bg-hover: #3c3836;
+	--tabs-activated-bg: #3c3836;
+	--tabs-activated-fg: #ebdbb2;
+	--tabs-selected-bg: #504945;
+	--tabs-selected-fg: #ebdbb2;
+	--active-el-shadow: none;
+}
+
+.Tab[data-active="true"] .body {
+	background-color: #3c3836 !important;
+	border: 2px solid #962b1f !important;
+	border-radius: 2px;
+}
+
+.Tab[data-discarded="true"] .body { opacity: 0.55; }
+
+.NavigationBar .main-items .nav-item[data-class="panel"] .name-box {
+	border-width: 2px !important;
+}
+
+.NavigationBar .nav-item[data-active="true"] {
+	border: 1px solid #962b1f !important;
+	border-radius: 2px;
+}
