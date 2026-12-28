@@ -1,7 +1,8 @@
 /* Waybar plugin (cffi module): water inside the song's brackets that moves with the music.
  * It adds nothing to the layout, it draws behind the song. Every frame it measures the
  * brackets again, so it always fits the song name. Sound is only listened to while a song
- * plays, and nothing is drawn while nothing moves. Built by start.sh. */
+ * plays, and nothing is drawn while nothing moves. The mouse can stir and splash it.
+ * Built by start.sh. */
 #include <gtk/gtk.h>
 #include <math.h>
 #include <pulse/simple.h>
@@ -111,7 +112,7 @@ static gpointer listen(G_GNUC_UNUSED gpointer data) {
 
 /* ---- One bar (there is one per screen) ---- */
 
-enum { MOST = 500, DROPS = 24, PAST = 256 };
+enum { MOST = 500, DROPS = 40, PAST = 256 };
 static const double GAP = 2, STEP = 1 / 240.0; /* px between columns of water, seconds */
 
 typedef struct {
@@ -124,7 +125,7 @@ typedef struct {
   guint slow, tick;
   GFileMonitor *watch;
   char look[12];
-  gboolean opposite, drops, strong, still, by_volume; /* see scripts/utils/bar-song.py */
+  gboolean opposite, drops, strong, still, by_volume, mouse; /* see scripts/utils/bar-song.py */
 
   gboolean playing, counted;
   gint64 last;
@@ -132,6 +133,11 @@ typedef struct {
   double lip;               /* px from the water up to the top of the brackets */
   double level;             /* how high the water stands, 0 to 1 */
   double x, w;              /* where it was drawn last */
+
+  double stroke;         /* px moved since the last paddle stroke */
+  double hand_x, hand_y; /* the pointer, from the water's left end */
+  gint64 touched, flicked;
+  gboolean in_hand;
 
   double corner;                   /* the album cover: px */
   gboolean dips, floats, dims, fades;
@@ -233,8 +239,8 @@ static void fit(Bar *bar, double w) {
 }
 
 /* Drops fly up from x; next to a wall they fly away from it */
-static void splash(Bar *bar, double x, double strength) {
-  double end = (bar->n - 1) * GAP, side = x < 12 ? 22 : x > end - 12 ? -22 : 0;
+static void splash(Bar *bar, double x, double strength, double along) {
+  double end = (bar->n - 1) * GAP, side = along + (x < 12 ? 22 : x > end - 12 ? -22 : 0);
   for (int k = 0, left = 2 + (strength > 0.5); k < DROPS && left; k++) {
     Drop *d = &bar->drop[k];
     if (d->size > 0)
@@ -261,7 +267,8 @@ static void flow(Bar *bar, double dt) {
   }
   for (int i = 0; i < n; i++) {
     bar->speed[i] = (bar->speed[i] + pull[i] - 40 * bar->up[i] * dt) * (1 - 1.5 * dt); /* 40: gravity levels it */
-    bar->up[i] += bar->speed[i] * dt;
+    bar->speed[i] = CLAMP(bar->speed[i], -260, 260);
+    bar->up[i] = CLAMP(bar->up[i] + bar->speed[i] * dt, -16, 16);
     mean += bar->up[i] / n;
   }
   for (int i = 0; i < n; i++)
@@ -583,10 +590,78 @@ static void hear(Bar *bar, double dt) {
       x = g_random_boolean() ? 5 : end - 5;
     push(bar, x, g_random_double_range(8, 14), -(bar->strong ? 210 : 105) * (0.4 + strength));
     if (bar->drops && bar->level > 0 && strength > 0.35)
-      splash(bar, x, strength);
+      splash(bar, x, strength, 0);
     bar->wait = 0.17;
   }
 }
+
+/* ---- Playing with it ---- */
+
+/* Is there water: while a song plays, and for a moment after it is touched */
+static gboolean filled(Bar *bar) {
+  if (bar->playing)
+    return TRUE;
+  if (!is_water(bar) || !bar->media || !gtk_widget_get_mapped(bar->media))
+    return FALSE;
+  return bar->still || (bar->touched && g_get_monotonic_time() - bar->touched < 3 * G_TIME_SPAN_SECOND);
+}
+
+/* The pointer is a finger in the water: it piles up in front and leaves a wake */
+static gboolean touch(G_GNUC_UNUSED GtkWidget *w, GdkEvent *event, gpointer data) {
+  Bar *bar = data;
+  if (event->type == GDK_LEAVE_NOTIFY)
+    bar->in_hand = FALSE;
+  if (!bar->mouse || !is_water(bar) || (event->type != GDK_MOTION_NOTIFY && event->type != GDK_BUTTON_PRESS))
+    return FALSE;
+  GtkWidget *window = gtk_widget_get_toplevel(bar->box);
+  double x, y, wide, h, px, py;
+  int left, top;
+  gdk_window_get_device_position_double(gtk_widget_get_window(window), gdk_event_get_device(event), &px, &py, NULL);
+  if (!tank(bar, &x, &y, &wide, &h) || !gtk_widget_translate_coordinates(bar->box, window, 0, 0, &left, &top))
+    return FALSE;
+  px -= left + x, py -= top + y;
+  if (px < 0 || px > wide)
+    return FALSE;
+  fit(bar, wide);
+  gint64 now = g_get_monotonic_time();
+  double dx = px - bar->hand_x, dy = py - bar->hand_y, seconds = CLAMP((now - bar->touched) / 1e6, 0.004, 0.1);
+  gboolean known = bar->in_hand;
+  bar->hand_x = px, bar->hand_y = py, bar->touched = now, bar->in_hand = TRUE;
+  if (!bar->tick)
+    bar->tick = gtk_widget_add_tick_callback(bar->box, frame, bar, NULL);
+  if (event->type == GDK_BUTTON_PRESS) {
+    push(bar, px, 11, -250);
+    splash(bar, px, 1, 0);
+  } else if (known) {
+    double fast = hypot(dx, dy) / seconds;
+    int steps = 1 + fabs(dx) / 6; /* a fast flick skips over pixels, the water doesn't */
+    for (int k = 1; k <= steps; k++) {
+      double at = px - dx * (1 - (double)k / steps);
+      for (int i = MAX(0, (at - 27) / GAP); i <= MIN(bar->n - 1, (at + 27) / GAP); i++) {
+        double d = (i * GAP - at) / 9;
+        bar->speed[i] += CLAMP(dx / steps * 22, -130, 130) * d * exp(-d * d);
+      }
+      bar->stroke += fabs(dx) / steps;
+      if (bar->stroke > 30) { /* an even push cancels itself out, separate strokes leave waves behind */
+        push(bar, at, 10, -CLAMP(60 + fast * 0.12, 60, 190));
+        bar->stroke = 0;
+      }
+    }
+    push(bar, px, 9, -CLAMP(fabs(dy) * 16, 0, 110));
+    if (bar->drops && fast > 350 && now - bar->flicked > 70000) {
+      splash(bar, px, MIN(1, fast / 1400), CLAMP(dx / seconds * 0.09, -90, 90));
+      bar->flicked = now;
+    }
+  }
+  return FALSE; /* the buttons still work */
+}
+
+static void feel(GtkWidget *w, gpointer data) {
+  gtk_widget_add_events(w, GDK_POINTER_MOTION_MASK | GDK_LEAVE_NOTIFY_MASK | GDK_BUTTON_PRESS_MASK);
+  g_signal_connect(w, "event", G_CALLBACK(touch), data);
+}
+
+static void unfeel(GtkWidget *w, gpointer data) { g_signal_handlers_disconnect_by_func(w, touch, data); }
 
 static gboolean frame(GtkWidget *box, GdkFrameClock *clock, gpointer data) {
   Bar *bar = data;
@@ -596,8 +671,7 @@ static gboolean frame(GtkWidget *box, GdkFrameClock *clock, gpointer data) {
   double dt = bar->last ? CLAMP((now - bar->last) / 1e6, 0, 0.05) : 0.016, x, y, w, h;
   bar->last = now;
   bar->time += dt;
-  gboolean full = bar->playing || (bar->still && is_water(bar) && bar->media && gtk_widget_get_mapped(bar->media));
-  double to = full ? 1 : 0;
+  double to = filled(bar) ? 1 : 0;
   bar->shown += (to - bar->shown) * MIN(1, dt * 4);
   if (fabs(bar->shown - to) < 0.004)
     bar->shown = to;
@@ -619,7 +693,7 @@ static gboolean frame(GtkWidget *box, GdkFrameClock *clock, gpointer data) {
     gtk_widget_queue_draw_area(box, from - 16, 0, end - from + 32, gtk_widget_get_allocated_height(box) + 16);
     bar->x = x, bar->w = w;
   }
-  if (riding || bar->playing || bar->shown != to || bar->level != level || (to && moved > 0.15))
+  if (riding || bar->playing || bar->shown != to || bar->level != level || (to && (moved > 0.15 || !bar->still)))
     return G_SOURCE_CONTINUE;
   bar->tick = 0, bar->last = 0;
   return G_SOURCE_REMOVE;
@@ -640,7 +714,7 @@ static gboolean check(gpointer data) {
   bar->playing = on && gtk_style_context_has_class(gtk_widget_get_style_context(bar->media), "playing");
   count_listener(bar, bar->playing);
   gboolean cover = bar->cover && (bar->dim != (bar->dims && !bar->playing) || bar->faded < 1);
-  if (bar->box && !bar->tick && (bar->playing || cover || (bar->shown > 0) != (bar->still && on && is_water(bar)) ||
+  if (bar->box && !bar->tick && (bar->playing || cover || (bar->shown > 0) != filled(bar) ||
                                   (bar->shown > 0 && bar->level != level_wanted(bar))))
     bar->tick = gtk_widget_add_tick_callback(bar->box, frame, bar, NULL);
   return G_SOURCE_CONTINUE;
@@ -681,11 +755,11 @@ static void read_settings(Bar *bar) {
   if (test)
     text = g_strdup(test);
   else if (!g_file_get_contents(path, &text, NULL, NULL))
-    text = g_strdup("water drops strong volume round dips dims fades");
+    text = g_strdup("water drops strong volume mouse round dips dims fades");
   char **words = g_strsplit_set(text, " \n", -1);
   g_strlcpy(bar->look, words[0] ? words[0] : "off", sizeof bar->look);
 #define HAS(name) g_strv_contains((const char *const *)words, name)
-  bar->opposite = HAS("opposite"), bar->drops = HAS("drops"), bar->strong = HAS("strong"), bar->still = HAS("still"), bar->by_volume = HAS("volume");
+  bar->opposite = HAS("opposite"), bar->drops = HAS("drops"), bar->strong = HAS("strong"), bar->still = HAS("still"), bar->by_volume = HAS("volume"), bar->mouse = HAS("mouse");
   bar->corner = HAS("round") ? 2 : 1;
   bar->dips = HAS("dips"), bar->floats = HAS("floats"), bar->dims = HAS("dims"), bar->fades = HAS("fades");
   g_strfreev(words);
@@ -720,6 +794,7 @@ static gboolean start(gpointer data) {
   if (bar->cover) {
     bar->cover_handler = g_signal_connect(bar->cover, "draw", G_CALLBACK(draw_cover), bar);
   }
+  gtk_container_foreach(GTK_CONTAINER(box), feel, bar);
   bar->slow = g_timeout_add(200, check, bar);
   return G_SOURCE_REMOVE;
 }
@@ -748,6 +823,7 @@ void wbcffi_deinit(void *data) {
     if (bar->tick)
       gtk_widget_remove_tick_callback(bar->box, bar->tick);
     g_signal_handler_disconnect(bar->box, bar->handler);
+    gtk_container_foreach(GTK_CONTAINER(bar->box), unfeel, bar);
   }
   if (bar->cover && bar->cover_handler)
     g_signal_handler_disconnect(bar->cover, bar->cover_handler);

@@ -15,7 +15,7 @@ STATE = HOME / ".local/state/bar-song"
 ROWS = HOME / ".cache/bar-song-rows.json"  # what each visible row means, for --preview
 ROFI = HOME / ".config/rofi/helper/rofi.sh"
 THEME = HOME / ".config/rofi/themes/menu.rasi"
-DEFAULT = "water drops strong volume round dips dims fades"  # also in song.c
+DEFAULT = "water drops strong volume mouse round dips dims fades"  # also in song.c
 
 # No quotes in the descriptions: rofi passes them through a command line.
 LOOKS = {
@@ -29,6 +29,7 @@ SWITCHES = {
     "drops": ("Splashes", "drops jump out on the beat"),
     "strong": ("Strong", "off: calmer movement"),
     "volume": ("Level by volume", "100% volume is half full"),
+    "mouse": ("Play with the mouse", "stir it, flick it, click it"),
     "still": ("Stay when paused", "off: drains away"),
     "round": ("Cover: rounder", "2 px corners, off: 1 px"),
     "dips": ("Cover: in water", "the water passes in front of it"),
@@ -36,7 +37,7 @@ SWITCHES = {
     "dims": ("Cover: dim", "darker while paused"),
     "fades": ("Cover: soft change", "a new one fades in gently"),
 }
-ONLY_WATER = {"drops", "volume", "still", "dips", "floats"}  # shown only while water is chosen
+ONLY_WATER = {"drops", "volume", "mouse", "still", "dips", "floats"}  # shown only while water is chosen
 COVER = {"round", "dims", "fades"}  # also without an animation
 
 
