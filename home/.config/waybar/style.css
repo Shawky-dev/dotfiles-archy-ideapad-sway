@@ -1,4 +1,4 @@
-/* Gruvbox, matched to i3 / rofi / dunst */
+/* Gruvbox, matched to sway / rofi / dunst */
 * { font-family: "Iosevka Nerd Font", "Noto Sans Arabic UI"; font-size: 10pt; border: none; border-radius: 0; min-height: 0; }
 window#waybar { background: transparent; color: #d5c4a1; }
 window#waybar > box { background: rgba(29, 32, 33, 0.78); border-radius: 9px; padding: 2px 10px; }

@@ -1,14 +1,9 @@
 #!/usr/bin/env bash
 
-## Rofi : Per-screen zoom for i3 and Sway (Sway scales natively)
-#
-## X11 only has one global DPI, so per-screen scaling is done with an xrandr
-## transform: the screen shows a smaller desktop area, upscaled. Content gets
-## bigger (slightly softer); other screens keep their native resolution and
-## are only moved so nothing overlaps.
+## Rofi : Per-screen zoom (Sway output scale)
 #
 ## Usage: screen-scale.sh          open the menu
-##        screen-scale.sh apply    re-apply saved zoom levels (used by scripts/display/monitor-layout.sh)
+##        screen-scale.sh apply    re-apply saved zoom levels (same as scripts/display/monitor-layout.py)
 
 theme="$HOME/.config/rofi/themes/menu.rasi"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/screen-scale"
@@ -17,29 +12,13 @@ presets=(100 110 125 150 175 200)
 
 # Active outputs as "name modeW modeH mmW mmH x"
 outputs() {
-	if [[ -n $SWAYSOCK ]]; then
-		# Sway doesn't report the physical size; read it (in cm) from the EDID
-		local name w h x cw ch
-		swaymsg -t get_outputs -r | jq -r '.[] | select(.active) | "\(.name) \(.current_mode.width) \(.current_mode.height) \(.rect.x)"' |
-		while read -r name w h x; do
-			read -r cw ch < <(cat /sys/class/drm/card*-"$name"/edid 2>/dev/null | od -An -tu1 -j21 -N2)
-			echo "$name $w $h $(( ${cw:-0} * 10 )) $(( ${ch:-0} * 10 )) $x"
-		done | sort -k6 -n
-		return
-	fi
-	xrandr --query | awk '
-		/ connected/ {
-			name = ""
-			if (match($0, /[0-9]+x[0-9]+\+[0-9]+\+[0-9]+/)) {
-				split(substr($0, RSTART, RLENGTH), g, /[x+]/)
-				name = $1; x = g[3]; mmw = $(NF-2); mmh = $NF
-				sub(/mm/, "", mmw); sub(/mm/, "", mmh)
-			}
-			next
-		}
-		/ disconnected/ { name = ""; next }
-		name && /\*/ { split($1, m, "x"); print name, m[1], m[2], mmw, mmh, x; name = "" }
-	' | sort -k6 -n
+	# Sway doesn't report the physical size; read it (in cm) from the EDID
+	local name w h x cw ch
+	swaymsg -t get_outputs -r | jq -r '.[] | select(.active) | "\(.name) \(.current_mode.width) \(.current_mode.height) \(.rect.x)"' |
+	while read -r name w h x; do
+		read -r cw ch < <(cat /sys/class/drm/card*-"$name"/edid 2>/dev/null | od -An -tu1 -j21 -N2)
+		echo "$name $w $h $(( ${cw:-0} * 10 )) $(( ${ch:-0} * 10 )) $x"
+	done | sort -k6 -n
 }
 
 zoom_of() {
@@ -48,22 +27,8 @@ zoom_of() {
 	echo "${z:-100}"
 }
 
-# Lay out all screens left-to-right (current order) with their saved zoom
 apply() {
-	[[ -n $SWAYSOCK ]] && { "$HOME/scripts/wayland/outputs.py"; return; }
-	local args=() x=0 name w h mmw mmh pos z lw lh
-	while read -r name w h mmw mmh pos; do
-		z="$(zoom_of "$name")"
-		lw=$(( (w * 100 + z / 2) / z ))
-		lh=$(( (h * 100 + z / 2) / z ))
-		if (( z == 100 )); then
-			args+=(--output "$name" --scale 1x1 --pos "${x}x0")
-		else
-			args+=(--output "$name" --scale-from "${lw}x${lh}" --pos "${x}x0")
-		fi
-		x=$(( x + lw ))
-	done < <(outputs)
-	(( ${#args[@]} )) && xrandr "${args[@]}"
+	"$HOME/scripts/display/monitor-layout.py"
 }
 
 set_zoom() {
@@ -74,12 +39,6 @@ set_zoom() {
 	{ grep -v "^$1 " "$state" 2>/dev/null; (( z != 100 )) && echo "$1 $z"; } > "$state.tmp"
 	mv "$state.tmp" "$state"
 	apply
-	reload
-}
-
-reload() {
-	[[ -n $SWAYSOCK ]] && return  # waybar follows by itself
-	setsid -f "$HOME/.config/polybar/launch.sh" >/dev/null 2>&1
 }
 
 # Adjust one screen; stays open so you can keep pressing Bigger/Smaller
@@ -125,7 +84,6 @@ main_menu() {
 		if (( choice == ${#names[@]} )); then
 			rm -f "$state"
 			apply
-			reload
 		else
 			screen_menu "${names[choice]}"
 		fi

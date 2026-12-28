@@ -104,7 +104,7 @@ alias ls='ls --color'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 alias -- -='cd -'
-if [[ -n $WAYLAND_DISPLAY ]]; then alias clipboard='wl-copy'; else alias clipboard='xclip -selection clipboard'; fi
+alias clipboard='wl-copy'
 
 alias vncon='x11vnc -display :0 -auth guess -forever -loop -noxdamage -repeat -rfbauth ~/.vnc/passwd -rfbport 5900 & disown'
 alias vncoff='pkill -f x11vnc'

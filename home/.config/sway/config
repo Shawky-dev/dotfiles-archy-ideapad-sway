@@ -1,4 +1,4 @@
-# Sway config, ported from ~/.config/i3/config
+# Sway config
 # --to-code makes shortcuts work in the Arabic layout too.
 
 set $mod Mod4
@@ -29,13 +29,13 @@ exec wl-paste --watch cliphist store
 exec waybar
 exec ~/scripts/utils/todo-card.py
 # Saved screen layout and zoom (also after a reload)
-exec_always ~/scripts/display/monitor-layout.sh
+exec_always ~/scripts/display/monitor-layout.py
 # Lock after 10 minutes, screens off shortly after, and always lock before sleep
 exec swayidle -w \
-    timeout 600 ~/scripts/wayland/lock.sh \
+    timeout 600 ~/scripts/system/lock.sh \
     timeout 630 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-    before-sleep ~/scripts/wayland/lock.sh \
-    lock ~/scripts/wayland/lock.sh
+    before-sleep ~/scripts/system/lock.sh \
+    lock ~/scripts/system/lock.sh
 
 ### Media and brightness keys (also work while locked)
 bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 2.0 @DEFAULT_AUDIO_SINK@ 10%+
@@ -56,15 +56,15 @@ bindsym --to-code {
     $mod+d exec ~/.config/rofi/scripts/launcher.sh
     $mod+Mod1+l exec ~/.config/rofi/scripts/powermenu.sh
     $mod+x exec ~/.config/rofi/scripts/scripts-menu.sh
-    $mod+Shift+v exec ~/scripts/wayland/clipboard.py
+    $mod+Shift+v exec ~/.config/rofi/scripts/clipboard.py
     $mod+Shift+h exec ~/.config/rofi/scripts/cheatsheet.sh
     $mod+Shift+w exec ~/.config/rofi/scripts/sessions.sh
     $mod+n exec ~/.config/rofi/scripts/todo.sh
     $mod+Shift+n exec ~/scripts/utils/todo-card.py --toggle
     $mod+Shift+s exec ~/scripts/display/workspace-swap.sh
 }
-bindsym Print exec ~/scripts/wayland/screenshot.sh
-bindsym Shift+Print exec ~/scripts/wayland/screenshot.sh ocr
+bindsym Print exec ~/scripts/utils/screenshot.sh
+bindsym Shift+Print exec ~/scripts/utils/screenshot.sh ocr
 
 ### Windows
 bindsym --to-code {
@@ -130,7 +130,7 @@ client.urgent           #962b1f #1d2021 #d5c4a1 #962b1f #962b1f
 client.placeholder      #665c54 #1d2021 #665c54 #665c54 #665c54
 client.background       #1d2021
 
-### Window rules (app_id = Wayland apps, class = X11 apps through XWayland)
+### Window rules (app_id = Wayland apps, class = XWayland apps)
 for_window [app_id="(?i)zathura"] floating enable, resize set 1200 900, move position center
 for_window [app_id="(?i)pavucontrol"] floating enable, resize set 800 500, move position center
 for_window [app_id="(?i)blueberry"] floating enable, resize set 800 500, move position center

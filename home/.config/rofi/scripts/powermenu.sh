@@ -65,17 +65,7 @@ run_cmd() {
 			amixer set Master mute
 			systemctl suspend
 		elif [[ $1 == '--logout' ]]; then
-			if [[ -n "$SWAYSOCK" ]]; then
-				swaymsg exit
-			elif [[ "$DESKTOP_SESSION" == 'openbox' ]]; then
-				openbox --exit
-			elif [[ "$DESKTOP_SESSION" == 'bspwm' ]]; then
-				bspc quit
-			elif [[ "$DESKTOP_SESSION" == 'i3' ]]; then
-				i3-msg exit
-			elif [[ "$DESKTOP_SESSION" == 'plasma' ]]; then
-				qdbus org.kde.ksmserver /KSMServer logout 0 0 0
-			fi
+			swaymsg exit
 		fi
 	else
 		exit 0
@@ -92,13 +82,7 @@ case ${chosen} in
 		run_cmd --reboot
         ;;
     $lock)
-		if [[ -n "$SWAYSOCK" ]]; then
-			"$HOME/scripts/wayland/lock.sh"
-		elif [[ -x '/usr/bin/betterlockscreen' ]]; then
-			betterlockscreen -l dimblur
-		elif [[ -x '/usr/bin/i3lock' ]]; then
-			i3lock
-		fi
+		"$HOME/scripts/system/lock.sh"
         ;;
     $suspend)
 		run_cmd --suspend

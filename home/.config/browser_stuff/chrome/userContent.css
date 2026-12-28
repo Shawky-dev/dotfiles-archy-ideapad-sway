@@ -1,4 +1,4 @@
-/* Gruvbox for about: pages, matched to i3 / polybar / rofi / dunst */
+/* Gruvbox for about: pages, matched to sway / waybar / rofi / dunst */
 @-moz-document url-prefix("about:") {
 	body {
 		background-color: #1d2021 !important;

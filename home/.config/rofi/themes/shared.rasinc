@@ -1,13 +1,13 @@
 /**
  * Rofi : shared look for every menu (imported by the themes in this folder)
- * Grimwood palette; the red accent matches the focused i3 window border.
+ * Grimwood palette; the red accent matches the focused window border.
  **/
 
 @import "~/.config/rofi/colors/grimwood.rasi"
 
 * {
     font:             "Iosevka Nerd Font Mono 12";
-    accent:           #962b1f;   /* i3 client.focused border */
+    accent:           #962b1f;   /* sway client.focused border */
     surface:          @background-alt;
     subtle:           #a89984;
     background-color: transparent;
@@ -21,7 +21,7 @@ window {
     width:            560px;
     border:           2px solid;
     border-color:     @accent;
-    border-radius:    5px;   /* picom corner-radius */
+    border-radius:    5px;   /* window corner radius */
     background-color: @background;
 }
 

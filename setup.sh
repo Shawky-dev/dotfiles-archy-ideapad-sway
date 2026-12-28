@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Dotfiles installer for Shawky's Arch + i3 setup.
+# Dotfiles installer for Shawky's Arch + Sway setup.
 # Installs packages actually referenced by the repo, optional AUR extras,
 # fonts used by the active themes, wallpapers, and executable bits.
 
@@ -22,15 +22,6 @@ PACMAN_PACKAGES=(
     unzip
     bc
     jq
-    fribidi
-    xclip
-    xsel
-    xdotool
-    xorg-xhost
-    xorg-xrandr
-    xorg-setxkbmap
-    dex
-    xss-lock
     gnome-keyring
     pipewire-pulse
     pavucontrol
@@ -39,13 +30,31 @@ PACMAN_PACKAGES=(
     network-manager-applet
     blueman
     bluez-utils
-    i3-wm
-    picom
+    sway
+    swaybg
+    swaylock
+    swayidle
+    waybar
+    xorg-xwayland
+    xdg-desktop-portal-wlr
+    xdg-desktop-portal-gtk
+    wl-clipboard
+    cliphist
+    grim
+    slurp
+    satty
+    wl-mirror
+    gtk-layer-shell
+    python-gobject
+    python-cairo
+    imagemagick
+    libnotify
+    pacman-contrib
+    github-cli
+    easyeffects
     rofi
-    polybar
     dunst
     kitty
-    xwallpaper
     zsh
     zsh-completions
     zsh-autosuggestions
@@ -62,8 +71,6 @@ PACMAN_PACKAGES=(
     xdg-user-dirs
     viewnior
     brightnessctl
-    flameshot
-    maim
     tesseract
     tesseract-data-eng
     ffmpeg
@@ -77,7 +84,6 @@ PACMAN_PACKAGES=(
     mpc
     mpd
     docker
-    x11vnc
     ttf-iosevka-nerd
     ttf-jetbrains-mono-nerd
     ttf-nerd-fonts-symbols
@@ -90,15 +96,12 @@ PACMAN_PACKAGES=(
     gnome-keyring
     libsecret
     seahorse
-    copyq
     python-i3ipc
     librewolf
     stow
 )
 
 REQUIRED_AUR_PACKAGES=(
-    i3lock-color
-    betterlockscreen
     fzf-tab-git
     visual-studio-code-bin
     blueberry
@@ -106,7 +109,6 @@ REQUIRED_AUR_PACKAGES=(
 )
 
 OPTIONAL_AUR_PACKAGES=(
-    caffeine-ng
     ttf-feather
     ttf-grape-nuts
 )
@@ -188,20 +190,6 @@ download_wallpapers() {
     rm -rf "$tmp_dir"
 
     echo "Wallpapers downloaded to $HOME/Pictures/wallpapers/"
-}
-
-update_lockscreen() {
-    if ! command -v betterlockscreen >/dev/null 2>&1; then
-        return
-    fi
-
-    local lock_img="$HOME/Pictures/wallpapers/Nighthawks.png"
-    if [ -f "$lock_img" ]; then
-        print_section "Updating betterlockscreen background..."
-        betterlockscreen -u "$lock_img"
-    else
-        warn "Lockscreen image not found at $lock_img"
-    fi
 }
 
 chmod_repo_scripts() {
@@ -306,7 +294,7 @@ print_summary() {
     echo "INSTALLATION COMPLETE"
     echo "================================================"
     echo -e "${NC}"
-    echo "Installed packages used by the i3, polybar, rofi, zsh, and helper scripts."
+    echo "Installed packages used by the sway, waybar, rofi, zsh, and helper scripts."
     echo "Installed the main Nerd Fonts and Noto fonts referenced by the repo."
     echo "Ensured script execute bits are set in both the repo and deployed config paths."
     echo
@@ -325,7 +313,6 @@ install_pacman_packages
 install_aur_packages
 prepare_directories
 download_wallpapers
-update_lockscreen
 chmod_repo_scripts
 chmod_deployed_scripts
 disable_pc_speaker

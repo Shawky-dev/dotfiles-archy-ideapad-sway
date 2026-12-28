@@ -7,8 +7,7 @@ FILE="$HOME/notes/todo.md"
 mkdir -p "$(dirname "$FILE")"
 touch "$FILE"
 # Open on the focused monitor, and bring the card there too
-msg=i3-msg; [[ -n $SWAYSOCK ]] && msg=swaymsg
-monitor=$("$msg" -t get_workspaces | jq -r '.[] | select(.focused) | .output')
+monitor=$(swaymsg -t get_workspaces | jq -r '.[] | select(.focused) | .output')
 "$HOME/scripts/utils/todo-card.py" --here &>/dev/null &
 
 # Key legend under the list, two columns: highlighted key, then what it does

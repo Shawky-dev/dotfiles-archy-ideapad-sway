@@ -1,6 +1,6 @@
 [global]
 width = 300
-# max height; short notifications stay small (polybar system details need ~14 lines)
+# max height; short notifications stay small (waybar system details need ~14 lines)
 height = (0, 450)
 offset = 5x40
 follow = mouse
@@ -18,14 +18,14 @@ font = "Iosevka Nerd Font 12"
 icon_theme = "breeze-dark, hicolor"
 enable_recursive_icon_lookup = true
 max_icon_size = 32
-# Same corners as picom windows and the rofi menus
+# Same corners as the windows and the rofi menus
 corner_radius = 5
 
 background = "#1d2021"
 foreground = "#d5c4a1"
 
 
-# Grimwood palette; normal uses the red accent from the focused i3 border and rofi menus
+# Grimwood palette; normal uses the red accent from the focused sway border and rofi menus
 [urgency_low]
 default_icon = "~/.config/dunst/icons/low.svg"
 frame_color = "#665c54"
@@ -55,7 +55,7 @@ icon_position = off
 set_stack_tag = sessions
 timeout = 4
 
-# System details from polybar CPU/RAM/temp clicks (polybar/scripts/sysinfo.sh)
+# System details from waybar CPU/RAM/temp clicks (waybar/scripts/sysinfo.sh)
 [sysinfo]
 appname = Sysinfo
 icon_position = off

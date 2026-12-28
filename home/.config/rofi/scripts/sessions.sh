@@ -81,20 +81,13 @@ def cmdline(pid):
     return args
 
 
-def window_pid(con):
-    if con.ipc_data.get('pid'):  # Sway reports it
-        return con.ipc_data['pid']
-    p = sp.run(['xdotool', 'getwindowpid', str(con.window)], capture_output=True, text=True)
-    return int(p.stdout) if p.stdout.strip().isdigit() else None
-
-
 def app(con):
-    """X11 window class, or the app_id of Wayland windows."""
+    """app_id of Wayland windows, or the class of XWayland ones."""
     return con.window_class or getattr(con, 'app_id', None)
 
 
 def same_app(name, con):
-    return (name or '').lower() == (app(con) or '').lower()  # 'Code' on X11, 'code' on Wayland
+    return (name or '').lower() == (app(con) or '').lower()  # 'Code' under XWayland, 'code' natively
 
 
 # ---------------------------------------------------------------- launch specs
@@ -142,11 +135,11 @@ def windows(tree):
             yield con, ws
 
 
-def capture(i3):
-    tree = i3.get_tree()
+def capture(sway):
+    tree = sway.get_tree()
     entries, skipped = [], []
     for con, ws in windows(tree):
-        pid = window_pid(con)
+        pid = con.ipc_data.get('pid')
         spec = launch_spec(con, pid)
         if spec:
             entries.append({'workspace': ws.name, 'class': app(con),
@@ -167,13 +160,13 @@ def launch(entry):
         return None
 
 
-def restore(i3, session):
+def restore(sway, session):
     pending = session['windows']
-    move = lambda con, e: i3.command(f'[con_id={con.id}] move container to workspace "{e["workspace"]}"')
+    move = lambda con, e: sway.command(f'[con_id={con.id}] move container to workspace "{e["workspace"]}"')
 
     # Adopt windows that are already open instead of launching duplicates
-    for con, _ in windows(i3.get_tree()):
-        spec = launch_spec(con, window_pid(con))
+    for con, _ in windows(sway.get_tree()):
+        spec = launch_spec(con, con.ipc_data.get('pid'))
         e = spec and next((e for e in pending if same_app(e['class'], con)
                            and (e['cmd'], e['cwd']) == (spec['cmd'], spec['cwd'])), None)
         if e:
@@ -194,9 +187,9 @@ def restore(i3, session):
             failed.append(e['class'])
     pending = [e for e in pending if e['group'] in launched.values()]
 
-    def on_new(i3, ev):
+    def on_new(sway, ev):
         con = ev.container
-        key = launched.get(window_pid(con))
+        key = launched.get(con.ipc_data.get('pid'))
         # shortcut: apps that fork (code, firefox) are matched by class in launch order, so two
         # same-class windows can swap workspaces; match on title change events if that bites
         e = (next((e for e in pending if e['group'] == key), None)
@@ -205,14 +198,14 @@ def restore(i3, session):
             move(con, e)
             pending.remove(e)
             if not pending:
-                i3.main_quit()
+                sway.main_quit()
 
     if pending:
-        i3.on(i3ipc.Event.WINDOW_NEW, on_new)
-        i3.main(timeout=TIMEOUT)
+        sway.on(i3ipc.Event.WINDOW_NEW, on_new)
+        sway.main(timeout=TIMEOUT)
 
     if session['focused']:
-        i3.command(f'workspace "{session["focused"]}"')
+        sway.command(f'workspace "{session["focused"]}"')
     return [e['class'] for e in pending] + [f'{c} (failed to launch)' for c in failed]
 
 
@@ -256,18 +249,18 @@ def notify(title, body=''):
     sp.run(['notify-send', '-a', 'Sessions', title, body])
 
 
-def do_save(i3, name):
+def do_save(sway, name):
     STORE.mkdir(parents=True, exist_ok=True)
-    session, skipped = capture(i3)
+    session, skipped = capture(sway)
     session_path(name).write_text(json.dumps(session, indent=2))
     notify(f'󰆓  Saved {name}',
            app_icons(session['windows']) + (f"\nskipped: {escape(', '.join(skipped))}" if skipped else ''))
 
 
-def do_restore(i3, name):
+def do_restore(sway, name):
     session = load(name)
     icons = app_icons(session['windows'])  # before restore(), which consumes the window list
-    missing = restore(i3, session)
+    missing = restore(sway, session)
     notify(f'󰕰  Restored {name}', f"didn't come back: {escape(', '.join(missing))}" if missing else icons)
 
 
@@ -287,7 +280,7 @@ def confirm(question):
     return ans == 'Yes'
 
 
-def menu(i3):
+def menu(sway):
     names = sessions()
     name_w = max(map(len, names), default=0)
     dim = lambda s: f'<span alpha="50%">{escape(s)}</span>'
@@ -307,14 +300,14 @@ def menu(i3):
                        '-theme-str', 'listview {enabled: false;}')
         name = clean_name(name)
         if name and (name not in names or confirm(f'Overwrite "{name}"?')):
-            do_save(i3, name)
+            do_save(sway, name)
         return
 
     name = names[i]
     if code == 0:
-        do_restore(i3, name)
+        do_restore(sway, name)
     elif code == 10 and confirm(f'Overwrite "{name}"?'):
-        do_save(i3, name)
+        do_save(sway, name)
     elif code == 11 and confirm(f'Delete "{name}"?'):
         session_path(name).unlink()
         notify(f'󰆴  Deleted {name}')
@@ -344,11 +337,11 @@ def main():
         return selftest()
     if args == ['list']:
         return print('\n'.join(f'{n}\t{summary(n)}' for n in sessions()))
-    i3 = i3ipc.Connection()
+    sway = i3ipc.Connection()
     if not args:
-        menu(i3)
+        menu(sway)
     elif args[0] in ('save', 'restore') and len(args) == 2:
-        (do_save if args[0] == 'save' else do_restore)(i3, clean_name(args[1]))
+        (do_save if args[0] == 'save' else do_restore)(sway, clean_name(args[1]))
     else:
         sys.exit(f'usage: {Path(sys.argv[0]).name} [save <name> | restore <name> | list | selftest]')
 

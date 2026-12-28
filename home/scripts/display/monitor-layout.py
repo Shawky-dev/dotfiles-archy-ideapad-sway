@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Place the screens under Sway: external(s) left/right of the laptop, or mirrored,
-with the saved per-screen zoom. Called by scripts/display/monitor-layout.sh and the
-rofi screen-scale menu, which share these state files with the i3 session.
+with the saved per-screen zoom. Run by Sway at start and by the rofi screen-scale menu.
 
-Usage: outputs.py [left|right|mirror]   (no argument: re-apply the saved layout)
+Usage: monitor-layout.py [left|right|mirror]   (no argument: re-apply the saved layout)
 """
+# rofi-args: left|right|mirror
 import json
 import os
 import subprocess
@@ -39,7 +39,7 @@ def layout(outputs, side, zoom):
 def main():
     side = sys.argv[1] if len(sys.argv) > 1 else read(SIDE) or "right"
     if side not in ("left", "right", "mirror"):
-        sys.exit("usage: outputs.py [left|right|mirror]")
+        sys.exit("usage: monitor-layout.py [left|right|mirror]")
     if len(sys.argv) > 1:
         STATE.mkdir(parents=True, exist_ok=True)
         SIDE.write_text(side + "\n")

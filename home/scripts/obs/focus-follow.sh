@@ -96,11 +96,8 @@ ws.close()
 PYEOF
 }
 
-msg=i3-msg
-[ -n "$SWAYSOCK" ] && msg=swaymsg
-
-# Subscribe to i3/Sway workspace focus events — fires instantly on change
-"$msg" -t subscribe -m '["workspace"]' | while read -r event; do
+# Subscribe to Sway workspace focus events — fires instantly on change
+swaymsg -t subscribe -m '["workspace"]' | while read -r event; do
     # Check if OBS is currently on the Block scene — if so, do nothing
     CURRENT_SCENE=$(get_current_obs_scene)
     if [ "$CURRENT_SCENE" = "$BLOCK_SCENE" ]; then
@@ -108,7 +105,7 @@ msg=i3-msg
         continue
     fi
 
-    OUTPUT=$("$msg" -t get_workspaces | python3 -c "
+    OUTPUT=$(swaymsg -t get_workspaces | python3 -c "
 import json, sys
 for ws in json.load(sys.stdin):
     if ws['focused']:
