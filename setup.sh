@@ -44,6 +44,8 @@ PACMAN_PACKAGES=(
     slurp
     satty
     wl-mirror
+    wayvnc
+    openssl
     gtk-layer-shell
     gst-plugins-good
     gst-plugins-bad-libs

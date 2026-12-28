@@ -106,8 +106,8 @@ alias ....='cd ../../..'
 alias -- -='cd -'
 alias clipboard='wl-copy'
 
-alias vncon='x11vnc -display :0 -auth guess -forever -loop -noxdamage -repeat -rfbauth ~/.vnc/passwd -rfbport 5900 & disown'
-alias vncoff='pkill -f x11vnc'
+alias vncon='~/scripts/system/vnc.sh on'
+alias vncoff='~/scripts/system/vnc.sh off'
 alias nukedocker='~/scripts/system/docker-nuke.sh'
 
 ### INTEGRATIONS ###############################################################
