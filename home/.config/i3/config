@@ -214,6 +214,9 @@ bindsym $mod+r mode "resize"
 # swap workspaces between outputs
 bindsym $mod+Shift+s exec ~/scripts/display/workspace-swap.sh
 
+# SHIP ITTTT clone army
+bindsym $mod+Shift+p exec --no-startup-id ~/scripts/utils/shipit.py
+
 
 
 #i3 ricing settings
@@ -253,8 +256,14 @@ for_window [class="Blueberry.py"] floating enable, resize set 800 500, move posi
 # Floating terminal (polybar updates click opens yay here)
 for_window [class="float"] floating enable, resize set 1000 600, move position center
 
+# Ship-it clone army (~/scripts/utils/shipit.py)
+for_window [title="^shipit-clone"] floating enable, sticky enable, border none
+no_focus [title="^shipit-clone"]
+
 #Monitor layout (remembers last left/right choice) — also (re)launches Polybar
 exec_always --no-startup-id ~/scripts/display/monitor-layout.sh
+# Re-run the layout automatically when a monitor is plugged/unplugged
+exec_always --no-startup-id ~/scripts/display/monitor-hotplug.sh
 
 # Include multi-monitor workspace configuration
 include ~/.config/i3/workspaces.conf
