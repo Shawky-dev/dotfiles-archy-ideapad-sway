@@ -28,7 +28,7 @@ STORE = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share')) / 'i
 TIMEOUT = 20  # seconds to wait for restored windows to appear
 
 SHELLS = {'zsh', 'bash', 'fish', 'sh'}
-VSCODE = {'Code', 'com.microsoft.VSCode'}  # window class differs between VS Code versions
+VSCODE = {'Code', 'code', 'com.microsoft.VSCode'}  # window class differs between VS Code versions
 # Foreground programs worth reopening in a restored terminal (anything else gets a plain shell)
 RERUN = {
     'claude': 'claude --continue',
@@ -81,9 +81,20 @@ def cmdline(pid):
     return args
 
 
-def window_pid(xid):
-    p = sp.run(['xdotool', 'getwindowpid', str(xid)], capture_output=True, text=True)
+def window_pid(con):
+    if con.ipc_data.get('pid'):  # Sway reports it
+        return con.ipc_data['pid']
+    p = sp.run(['xdotool', 'getwindowpid', str(con.window)], capture_output=True, text=True)
     return int(p.stdout) if p.stdout.strip().isdigit() else None
+
+
+def app(con):
+    """X11 window class, or the app_id of Wayland windows."""
+    return con.window_class or getattr(con, 'app_id', None)
+
+
+def same_app(name, con):
+    return (name or '').lower() == (app(con) or '').lower()  # 'Code' on X11, 'code' on Wayland
 
 
 # ---------------------------------------------------------------- launch specs
@@ -105,18 +116,18 @@ def vscode_folder(title):
 
 
 def launch_spec(con, pid):
-    if con.window_class in VSCODE:
+    if app(con) in VSCODE:
         folder = vscode_folder(con.name)
         return {'cmd': ['code', folder] if folder else ['code'], 'cwd': None}
-    if con.window_class == 'firefox':
+    if app(con) == 'firefox':
         return {'cmd': ['firefox'], 'cwd': None}  # Firefox restores its own tabs
     if not pid:
         return None
-    if con.window_class == 'kitty':
+    if app(con) == 'kitty':
         return kitty_spec(pid)
     args = cmdline(pid)
     # Apps on the system electron (bruno...) need their /usr/bin wrapper, which sets env like ELECTRON_IS_DEV=0
-    wrapper = shutil.which((con.window_class or '').lower())
+    wrapper = shutil.which((app(con) or '').lower())
     if args and re.fullmatch(r'electron\d*', os.path.basename(args[0])) and wrapper:
         args = [wrapper] + args[2:]
     return {'cmd': args, 'cwd': cwd(pid)} if args else None
@@ -127,7 +138,7 @@ def launch_spec(con, pid):
 def windows(tree):
     for con in tree.descendants():
         ws = con.workspace()
-        if con.window and con.parent.type != 'dockarea' and ws and not ws.name.startswith('__'):
+        if (con.window or app(con)) and con.parent.type != 'dockarea' and ws and not ws.name.startswith('__'):
             yield con, ws
 
 
@@ -135,13 +146,13 @@ def capture(i3):
     tree = i3.get_tree()
     entries, skipped = [], []
     for con, ws in windows(tree):
-        pid = window_pid(con.window)
+        pid = window_pid(con)
         spec = launch_spec(con, pid)
         if spec:
-            entries.append({'workspace': ws.name, 'class': con.window_class,
+            entries.append({'workspace': ws.name, 'class': app(con),
                             'title': con.name, 'pid': pid, **spec})
         else:
-            skipped.append(con.window_class or con.name)
+            skipped.append(app(con) or con.name)
     focused = tree.find_focused()
     return {'focused': focused.workspace().name if focused and focused.workspace() else None,
             'windows': entries}, skipped
@@ -162,9 +173,9 @@ def restore(i3, session):
 
     # Adopt windows that are already open instead of launching duplicates
     for con, _ in windows(i3.get_tree()):
-        spec = launch_spec(con, window_pid(con.window))
-        e = spec and next((e for e in pending if (e['class'], e['cmd'], e['cwd'])
-                           == (con.window_class, spec['cmd'], spec['cwd'])), None)
+        spec = launch_spec(con, window_pid(con))
+        e = spec and next((e for e in pending if same_app(e['class'], con)
+                           and (e['cmd'], e['cwd']) == (spec['cmd'], spec['cwd'])), None)
         if e:
             move(con, e)
             pending.remove(e)
@@ -185,11 +196,11 @@ def restore(i3, session):
 
     def on_new(i3, ev):
         con = ev.container
-        key = launched.get(window_pid(con.window))
+        key = launched.get(window_pid(con))
         # shortcut: apps that fork (code, firefox) are matched by class in launch order, so two
         # same-class windows can swap workspaces; match on title change events if that bites
         e = (next((e for e in pending if e['group'] == key), None)
-             or next((e for e in pending if e['class'] == con.window_class), None))
+             or next((e for e in pending if same_app(e['class'], con)), None))
         if e:
             move(con, e)
             pending.remove(e)

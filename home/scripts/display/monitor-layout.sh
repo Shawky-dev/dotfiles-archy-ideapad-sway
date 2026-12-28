@@ -5,6 +5,9 @@
 # rofi-args: left|right|mirror
 # Output names are auto-detected, so it works with any HDMI/DP port.
 
+# Sway has its own version
+[ -n "$SWAYSOCK" ] && exec "$HOME/scripts/wayland/outputs.py" "$@"
+
 state="${XDG_STATE_HOME:-$HOME/.local/state}/monitor-layout"
 
 case "$1" in

@@ -1,5 +1,7 @@
 #!/bin/bash
 # OCR a screen region with flameshot + tesseract; text goes to the clipboard
+[ -n "$WAYLAND_DISPLAY" ] && exec "$HOME/scripts/wayland/screenshot.sh" ocr
+
 TEMP_FILE="$HOME/Pictures/OCR/ocr_temp_$(date +%s).png"
 OUTPUT_FILE="$HOME/Pictures/OCR/ocr_output_$(date +%s).txt"
 

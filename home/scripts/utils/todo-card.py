@@ -22,6 +22,13 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
 
+# On Wayland the card is a layer-shell surface, since windows can't place themselves
+LAYER = "Wayland" in type(Gdk.Display.get_default()).__name__
+if LAYER:
+    gi.require_version("GtkLayerShell", "0.1")
+    from gi.repository import GtkLayerShell
+MSG = "swaymsg" if os.environ.get("SWAYSOCK") else "i3-msg"
+
 FILE = Path.home() / "notes" / "todo.md"
 WIDTH = 320
 # Default spot, measured from the monitor's top-right corner. Dragging the
@@ -60,9 +67,9 @@ def read_tasks():
 
 
 def focused_monitor(display):
-    """Monitor of the focused i3 workspace (falls back to the mouse's)."""
+    """Monitor of the focused workspace (falls back to the mouse's)."""
     try:
-        out = subprocess.run(["i3-msg", "-t", "get_workspaces"], capture_output=True, text=True, timeout=1)
+        out = subprocess.run([MSG, "-t", "get_workspaces"], capture_output=True, text=True, timeout=1)
         ws = next(w for w in json.loads(out.stdout) if w["focused"])
         r = ws["rect"]
         return display.get_monitor_at_point(r["x"] + r["width"] // 2, r["y"] + r["height"] // 2)
@@ -83,7 +90,14 @@ class Card(Gtk.Window):
     def __init__(self):
         # POPUP = override-redirect: i3 leaves it alone, so it sits on top
         # of every workspace without any i3 rules.
-        super().__init__(type=Gtk.WindowType.POPUP)
+        super().__init__(type=Gtk.WindowType.TOPLEVEL if LAYER else Gtk.WindowType.POPUP)
+        if LAYER:
+            GtkLayerShell.init_for_window(self)
+            GtkLayerShell.set_namespace(self, "todo-card")
+            GtkLayerShell.set_layer(self, GtkLayerShell.Layer.TOP)
+            GtkLayerShell.set_exclusive_zone(self, -1)  # measure from the screen edge, not the bar
+            GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
+            GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.RIGHT, True)
         self.hidden = False
         self.drag = None  # (pointer x, pointer y, window x, window y) while dragging
         self.offset = load_offset()
@@ -158,20 +172,38 @@ class Card(Gtk.Window):
 
     def place(self):
         """Put the card at the saved offset from self.mon's top-right corner."""
+        right, top = self.offset
+        if LAYER:
+            if GtkLayerShell.get_monitor(self) != self.mon:
+                GtkLayerShell.set_monitor(self, self.mon)
+            GtkLayerShell.set_margin(self, GtkLayerShell.Edge.RIGHT, right)
+            GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, top)
+            return
         geo = self.mon.get_geometry()
         width, _ = self.get_size()
-        right, top = self.offset
         self.move(geo.x + geo.width - width - right, geo.y + top)
 
     def drag_start(self, _w, event):
         if event.button == 1:
-            x, y = self.get_position()
-            self.drag = (event.x_root, event.y_root, x, y)
+            if LAYER:
+                self.drag = (event.x, event.y)
+            else:
+                x, y = self.get_position()
+                self.drag = (event.x_root, event.y_root, x, y)
             self.get_window().set_cursor(Gdk.Cursor.new_from_name(self.get_display(), "grabbing"))
         return True
 
     def drag_move(self, _w, event):
-        if self.drag:
+        if self.drag and LAYER:
+            # Coordinates are relative to the card, which follows the pointer
+            px, py = self.drag
+            geo = self.mon.get_geometry()
+            width, height = self.get_size()
+            right, top = self.offset
+            self.offset = (min(max(int(right - event.x + px), 0), max(geo.width - width, 0)),
+                           min(max(int(top + event.y - py), 0), max(geo.height - height, 0)))
+            self.place()
+        elif self.drag:
             px, py, wx, wy = self.drag
             self.move(int(wx + event.x_root - px), int(wy + event.y_root - py))
         return True
@@ -182,11 +214,12 @@ class Card(Gtk.Window):
         self.drag = None
         self.get_window().set_cursor(Gdk.Cursor.new_from_name(self.get_display(), "grab"))
         # Remember the spot relative to whichever monitor it was dropped on.
-        x, y = self.get_position()
-        width, height = self.get_size()
-        self.mon = self.get_display().get_monitor_at_point(x + width // 2, y + height // 2)
-        geo = self.mon.get_geometry()
-        self.offset = (geo.x + geo.width - x - width, y - geo.y)
+        if not LAYER:
+            x, y = self.get_position()
+            width, height = self.get_size()
+            self.mon = self.get_display().get_monitor_at_point(x + width // 2, y + height // 2)
+            geo = self.mon.get_geometry()
+            self.offset = (geo.x + geo.width - x - width, y - geo.y)
         STATE.parent.mkdir(parents=True, exist_ok=True)
         STATE.write_text(json.dumps({"right": self.offset[0], "top": self.offset[1]}))
         return True

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-## Rofi : Per-screen zoom for X11/i3
+## Rofi : Per-screen zoom for i3 and Sway (Sway scales natively)
 #
 ## X11 only has one global DPI, so per-screen scaling is done with an xrandr
 ## transform: the screen shows a smaller desktop area, upscaled. Content gets
@@ -17,6 +17,16 @@ presets=(100 110 125 150 175 200)
 
 # Active outputs as "name modeW modeH mmW mmH x"
 outputs() {
+	if [[ -n $SWAYSOCK ]]; then
+		# Sway doesn't report the physical size; read it (in cm) from the EDID
+		local name w h x cw ch
+		swaymsg -t get_outputs -r | jq -r '.[] | select(.active) | "\(.name) \(.current_mode.width) \(.current_mode.height) \(.rect.x)"' |
+		while read -r name w h x; do
+			read -r cw ch < <(cat /sys/class/drm/card*-"$name"/edid 2>/dev/null | od -An -tu1 -j21 -N2)
+			echo "$name $w $h $(( ${cw:-0} * 10 )) $(( ${ch:-0} * 10 )) $x"
+		done | sort -k6 -n
+		return
+	fi
 	xrandr --query | awk '
 		/ connected/ {
 			name = ""
@@ -40,6 +50,7 @@ zoom_of() {
 
 # Lay out all screens left-to-right (current order) with their saved zoom
 apply() {
+	[[ -n $SWAYSOCK ]] && { "$HOME/scripts/wayland/outputs.py"; return; }
 	local args=() x=0 name w h mmw mmh pos z lw lh
 	while read -r name w h mmw mmh pos; do
 		z="$(zoom_of "$name")"
@@ -67,6 +78,7 @@ set_zoom() {
 }
 
 reload() {
+	[[ -n $SWAYSOCK ]] && return  # waybar follows by itself
 	setsid -f "$HOME/.config/polybar/launch.sh" >/dev/null 2>&1
 }
 

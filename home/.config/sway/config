@@ -27,6 +27,9 @@ exec easyeffects --hide-window --service-mode
 exec systemctl --user start opentabletdriver.service
 exec wl-paste --watch cliphist store
 exec waybar
+exec ~/scripts/utils/todo-card.py
+# Saved screen layout and zoom (also after a reload)
+exec_always ~/scripts/display/monitor-layout.sh
 # Lock after 10 minutes, screens off shortly after, and always lock before sleep
 exec swayidle -w \
     timeout 600 ~/scripts/wayland/lock.sh \
@@ -53,8 +56,12 @@ bindsym --to-code {
     $mod+d exec ~/.config/rofi/scripts/launcher.sh
     $mod+Mod1+l exec ~/.config/rofi/scripts/powermenu.sh
     $mod+x exec ~/.config/rofi/scripts/scripts-menu.sh
-    $mod+Shift+v exec ~/scripts/wayland/clipboard.sh
+    $mod+Shift+v exec ~/scripts/wayland/clipboard.py
     $mod+Shift+h exec ~/.config/rofi/scripts/cheatsheet.sh
+    $mod+Shift+w exec ~/.config/rofi/scripts/sessions.sh
+    $mod+n exec ~/.config/rofi/scripts/todo.sh
+    $mod+Shift+n exec ~/scripts/utils/todo-card.py --toggle
+    $mod+Shift+s exec ~/scripts/display/workspace-swap.sh
 }
 bindsym Print exec ~/scripts/wayland/screenshot.sh
 bindsym Shift+Print exec ~/scripts/wayland/screenshot.sh ocr

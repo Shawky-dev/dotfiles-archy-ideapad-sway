@@ -1,21 +1,40 @@
-// Starter bar; the full polybar port comes later
+// Port of the polybar setup (polybar/config.ini)
 {
-  "layer": "top", "position": "top", "height": 25, "spacing": 4,
+  "layer": "top", "position": "top", "height": 28, "spacing": 0,
   "margin-top": 3, "margin-left": 12, "margin-right": 12,
-  "modules-left": ["mpris", "cpu", "memory", "temperature"],
+  "modules-left": ["image#cover", "custom/prev", "custom/play", "custom/next", "custom/media", "custom/sep1", "cpu", "memory", "custom/swap", "temperature"],
   "modules-center": ["sway/workspaces", "sway/mode", "clock"],
-  "modules-right": ["sway/language", "idle_inhibitor", "wireplumber", "backlight", "battery", "network", "tray"],
+  "modules-right": ["custom/updates", "custom/github", "custom/sep2", "sway/language", "custom/dnd", "idle_inhibitor", "wireplumber", "backlight", "custom/sep3", "battery", "bluetooth", "network", "custom/sep4", "tray"],
+
+  // Media (media.py sends signal 8 on every change)
+  "image#cover": { "exec": "~/.config/waybar/scripts/cover.sh", "size": 20, "signal": 8, "interval": 0 },
+  "custom/prev": { "exec": "~/.config/waybar/scripts/media-button.sh prev", "interval": "once", "signal": 8, "on-click": "playerctl previous", "tooltip": false },
+  "custom/play": { "exec": "~/.config/waybar/scripts/media-button.sh play", "interval": "once", "signal": 8, "on-click": "playerctl play-pause", "tooltip": false },
+  "custom/next": { "exec": "~/.config/waybar/scripts/media-button.sh next", "interval": "once", "signal": 8, "on-click": "playerctl next", "tooltip": false },
+  "custom/media": { "exec": "~/.config/waybar/scripts/media.py", "return-type": "json", "restart-interval": 5, "on-click": "playerctl play-pause", "on-scroll-up": "playerctl volume 0.05+", "on-scroll-down": "playerctl volume 0.05-" },
+
+  // System: left-click details, right-click btop
+  "cpu": { "interval": 2, "format": "󰻠 {usage}%", "states": { "critical": 80 }, "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
+  "memory": { "interval": 5, "format": "󰍛 {percentage}%", "states": { "critical": 85 }, "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
+  "custom/swap": { "exec": "awk '/^SwapTotal/ { t = $2 } /^SwapFree/ { f = $2 } END { print (t - f > 0 ? int((t - f) * 100 / t) \"%\" : \"\") }' /proc/meminfo", "interval": 10, "format": "󰾴 {}", "hide-empty-text": true, "tooltip": false },
+  "temperature": { "interval": 5, "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon", "input-filename": "temp1_input", "critical-threshold": 80, "format": "󰔏 {temperatureC}°C", "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
+
   "sway/workspaces": { "disable-scroll": true },
-  "clock": { "format": "{:%I:%M %p}", "format-alt": "{:%d/%m/%y}", "tooltip-format": "<tt>{calendar}</tt>" },
-  "mpris": { "format": "{status_icon} {title}", "title-len": 30, "status-icons": { "playing": "󰏤", "paused": "󰐊" } },
-  "cpu": { "interval": 2, "format": "󰻠 {usage}%", "states": { "critical": 80 }, "on-click-right": "kitty --class float -e btop" },
-  "memory": { "interval": 5, "format": "󰍛 {percentage}%", "states": { "critical": 85 }, "on-click-right": "kitty --class float -e btop" },
-  "temperature": { "interval": 5, "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon", "input-filename": "temp1_input", "critical-threshold": 80, "format": "󰔏 {temperatureC}°C" },
-  "sway/language": { "format": "󰌌 {short}" },
-  "idle_inhibitor": { "format": "{icon}", "format-icons": { "activated": "󰅶", "deactivated": "󰾪" } },
-  "wireplumber": { "format": "󰕾 {volume}%", "format-muted": "󰖁 muted", "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "on-click-right": "pavucontrol" },
-  "backlight": { "device": "amdgpu_bl1", "format": "󰃠 {percent}%", "on-scroll-up": "brightnessctl -q set 5%+", "on-scroll-down": "brightnessctl -q --min-value=1 set 5%-" },
+  "clock": { "format": "{:%I:%M %p}", "format-alt": "{:%d/%m/%y}", "tooltip-format": "<tt>{calendar}</tt>", "on-click-right": "~/.config/waybar/scripts/calendar.sh" },
+
+  "custom/updates": { "exec": "~/.config/waybar/scripts/updates.sh", "interval": 3600, "on-click": "kitty --class float --hold -e yay", "tooltip": false },
+  "custom/github": { "exec": "n=$(gh api notifications --jq length 2>/dev/null); [ \"$n\" -gt 0 ] 2>/dev/null && echo \" $n\" || echo", "interval": 300, "on-click": "xdg-open https://github.com/notifications", "tooltip": false },
+  "sway/language": { "format": "󰌌 {shortDescription}", "on-click": "swaymsg input type:keyboard xkb_switch_layout next" },
+  "custom/dnd": { "exec": "[ \"$(dunstctl is-paused)\" = true ] && echo '<span color=\"#962b1f\">󰂛</span>' || echo 󰂚", "interval": 2, "on-click": "dunstctl set-paused toggle", "tooltip": false },
+  "idle_inhibitor": { "format": "{icon}", "format-icons": { "activated": "󰅶", "deactivated": "󰾪" }, "tooltip-format-activated": "Staying awake", "tooltip-format-deactivated": "Locks after 10 minutes" },
+  "wireplumber": { "format": "{icon} {volume}%", "format-muted": "󰖁 muted", "format-icons": ["󰕿", "󰖀", "󰕾"], "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "on-click-right": "pavucontrol" },
+  "backlight": { "device": "amdgpu_bl1", "format": "{icon} {percent}%", "format-icons": ["󰃞", "󰃟", "󰃠"], "on-scroll-up": "brightnessctl -q set 5%+", "on-scroll-down": "brightnessctl -q --min-value=1 set 5%-" },
   "battery": { "bat": "BAT1", "adapter": "ACAD", "states": { "critical": 15 }, "format": "{icon} {capacity}%", "format-charging": "󰂄 {capacity}%", "format-icons": ["󰂎", "󰁺", "󰁼", "󰁾", "󰂁"], "on-click": "~/.config/rofi/scripts/power-modes.sh" },
-  "network": { "format-wifi": "󰖩 {essid}", "format-ethernet": "󰈀", "format-disconnected": "󰖪", "tooltip-format": "{ipaddr}" },
+  "bluetooth": { "format": "󰂯", "format-disabled": "󰂲", "format-off": "󰂲", "tooltip-format-connected": "{device_enumerate}", "tooltip-format-enumerate-connected": "{device_alias}", "on-click": "blueberry" },
+  "network": { "interval": 5, "format-wifi": "󰖩 {essid}", "format-ethernet": "󰈀", "format-disconnected": "󰖪", "max-length": 14, "tooltip-format": "{essid} {ipaddr}" },
+  "custom/sep1": { "format": "│", "tooltip": false },
+  "custom/sep2": { "format": "│", "tooltip": false },
+  "custom/sep3": { "format": "│", "tooltip": false },
+  "custom/sep4": { "format": "│", "tooltip": false },
   "tray": { "icon-size": 16, "spacing": 4 }
 }

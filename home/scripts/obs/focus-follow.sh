@@ -96,8 +96,11 @@ ws.close()
 PYEOF
 }
 
-# Subscribe to i3 workspace focus events — fires instantly on change
-i3-msg -t subscribe -m '["workspace"]' | while read -r event; do
+msg=i3-msg
+[ -n "$SWAYSOCK" ] && msg=swaymsg
+
+# Subscribe to i3/Sway workspace focus events — fires instantly on change
+"$msg" -t subscribe -m '["workspace"]' | while read -r event; do
     # Check if OBS is currently on the Block scene — if so, do nothing
     CURRENT_SCENE=$(get_current_obs_scene)
     if [ "$CURRENT_SCENE" = "$BLOCK_SCENE" ]; then
@@ -105,7 +108,7 @@ i3-msg -t subscribe -m '["workspace"]' | while read -r event; do
         continue
     fi
 
-    OUTPUT=$(i3-msg -t get_workspaces | python3 -c "
+    OUTPUT=$("$msg" -t get_workspaces | python3 -c "
 import json, sys
 for ws in json.load(sys.stdin):
     if ws['focused']:
@@ -113,9 +116,9 @@ for ws in json.load(sys.stdin):
         break
 ")
     echo "Monitor: $OUTPUT"
-    if [ "$OUTPUT" = "eDP-1" ]; then
+    if [[ "$OUTPUT" == eDP* ]]; then
         switch_obs_scene "$SCENE_MONITOR_1"
-    elif [ "$OUTPUT" = "HDMI-1" ]; then
+    elif [[ "$OUTPUT" == HDMI* ]]; then
         switch_obs_scene "$SCENE_MONITOR_2"
     fi
 done
