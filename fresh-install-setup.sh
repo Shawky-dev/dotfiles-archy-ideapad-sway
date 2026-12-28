@@ -11,11 +11,11 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 sudo pacman -Syu --noconfirm
 sudo pacman -S --needed --noconfirm base-devel git curl wget
 
-if ! command -v yay >/dev/null 2>&1; then
+if ! command -v paru >/dev/null 2>&1; then
     cd /tmp
-    rm -rf yay
-    git clone https://aur.archlinux.org/yay.git
-    cd yay
+    rm -rf paru
+    git clone https://aur.archlinux.org/paru.git
+    cd paru
     makepkg -si --noconfirm
 fi
 

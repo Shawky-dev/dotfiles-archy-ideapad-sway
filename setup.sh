@@ -124,17 +124,17 @@ warn() {
     echo -e "${YELLOW}$1${NC}"
 }
 
-ensure_yay() {
-    if command -v yay >/dev/null 2>&1; then
+ensure_paru() {
+    if command -v paru >/dev/null 2>&1; then
         return
     fi
 
-    print_section "Installing yay..."
+    print_section "Installing paru..."
     sudo pacman -S --needed --noconfirm base-devel git
 
-    local build_dir="/tmp/yay"
+    local build_dir="/tmp/paru"
     rm -rf "$build_dir"
-    git clone https://aur.archlinux.org/yay.git "$build_dir"
+    git clone https://aur.archlinux.org/paru.git "$build_dir"
     (
         cd "$build_dir"
         makepkg -si --noconfirm
@@ -151,12 +151,12 @@ install_pacman_packages() {
 
 install_aur_packages() {
     print_section "Installing required AUR packages..."
-    yay -S --needed --noconfirm "${REQUIRED_AUR_PACKAGES[@]}"
+    paru -S --needed --noconfirm "${REQUIRED_AUR_PACKAGES[@]}"
 
     print_section "Installing optional AUR packages when available..."
     local pkg
     for pkg in "${OPTIONAL_AUR_PACKAGES[@]}"; do
-        if yay -S --needed --noconfirm "$pkg"; then
+        if paru -S --needed --noconfirm "$pkg"; then
             :
         else
             warn "Skipping optional AUR package: $pkg"
@@ -311,7 +311,7 @@ print_summary() {
 
 echo -e "${GREEN}Installing dotfiles packages and runtime dependencies...${NC}"
 
-ensure_yay
+ensure_paru
 install_pacman_packages
 install_aur_packages
 prepare_directories

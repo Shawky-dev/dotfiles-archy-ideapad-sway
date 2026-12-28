@@ -17,7 +17,7 @@ mkdir -p "${ZSH_COMPDUMP:h}"
 autoload -Uz compinit && compinit -d "$ZSH_COMPDUMP"
 
 ### PLUGINS #####################################################################
-# Installed with: yay -S zsh-autosuggestions zsh-syntax-highlighting fzf-tab-git
+# Installed with: paru -S zsh-autosuggestions zsh-syntax-highlighting fzf-tab-git
 # Order matters: fzf-tab after compinit, syntax-highlighting last.
 for plugin in \
   /usr/share/zsh/plugins/fzf-tab-git/fzf-tab.plugin.zsh \

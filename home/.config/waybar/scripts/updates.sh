@@ -6,7 +6,7 @@ cache="${XDG_RUNTIME_DIR:-/tmp}/waybar-updates"
 exec 9>"$cache.lock"
 flock 9
 if [ -z "$(find "$cache" -mmin -5 2>/dev/null)" ]; then
-  echo $(( $(checkupdates 2>/dev/null | wc -l) + $(yay -Qum 2>/dev/null | wc -l) )) > "$cache"
+  echo $(( $(checkupdates 2>/dev/null | wc -l) + $(paru -Qua 2>/dev/null | wc -l) )) > "$cache"
 fi
 n=$(cat "$cache")
 [ "$n" -gt 0 ] && echo "󰏖 $n" || echo
