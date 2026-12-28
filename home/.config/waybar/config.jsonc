@@ -25,7 +25,7 @@
   "custom/updates": { "exec": "~/.config/waybar/scripts/updates.sh", "interval": 3600, "on-click": "kitty --class float --hold -e paru", "tooltip": false },
   "custom/github": { "exec": "n=$(gh api notifications --jq length 2>/dev/null); [ \"$n\" -gt 0 ] 2>/dev/null && echo \" $n\" || echo", "interval": 300, "on-click": "xdg-open https://github.com/notifications", "tooltip": false },
   "sway/language": { "format": "󰌌 {shortDescription}", "on-click": "swaymsg input type:keyboard xkb_switch_layout next" },
-  "custom/dnd": { "exec": "[ \"$(dunstctl is-paused)\" = true ] && echo '<span color=\"#962b1f\">󰂛</span>' || echo 󰂚", "interval": 2, "on-click": "dunstctl set-paused toggle", "tooltip": false },
+  "custom/dnd": { "exec": ". ~/.local/state/theme/colors.sh; [ \"$(dunstctl is-paused)\" = true ] && echo \"<span color='$theme_accent'>󰂛</span>\" || echo 󰂚", "interval": 2, "on-click": "dunstctl set-paused toggle", "tooltip": false },
   "idle_inhibitor": { "format": "{icon}", "format-icons": { "activated": "󰅶", "deactivated": "󰾪" }, "tooltip-format-activated": "Staying awake", "tooltip-format-deactivated": "Locks after 10 minutes" },
   "wireplumber": { "format": "{icon} {volume}%", "format-muted": "󰖁 muted", "format-icons": ["󰕿", "󰖀", "󰕾"], "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "on-click-right": "pavucontrol" },
   "backlight": { "device": "amdgpu_bl1", "format": "{icon} {percent}%", "format-icons": ["󰃞", "󰃟", "󰃠"], "on-scroll-up": "brightnessctl -q set 5%+", "on-scroll-down": "brightnessctl -q --min-value=1 set 5%-" },

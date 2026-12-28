@@ -106,6 +106,7 @@ alias ....='cd ../../..'
 alias -- -='cd -'
 alias clipboard='wl-copy'
 
+alias theme='~/scripts/display/theme.py'
 alias vncon='~/scripts/system/vnc.sh on'
 alias vncoff='~/scripts/system/vnc.sh off'
 alias nukedocker='~/scripts/system/docker-nuke.sh'

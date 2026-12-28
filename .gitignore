@@ -29,3 +29,7 @@ home/.config/tmux/plugins/
 
 # Python
 __pycache__/
+
+# Links to the current theme (made by theme.py)
+home/.config/dunst/dunstrc.d/50-theme.conf
+home/.config/btop/themes/current.theme

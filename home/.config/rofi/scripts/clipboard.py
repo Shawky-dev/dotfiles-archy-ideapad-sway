@@ -3,6 +3,7 @@
 
 Enter: copy the item back   Shift+Delete: remove it from the history
 """
+import json
 import os
 import re
 import subprocess as sp
@@ -11,7 +12,8 @@ from pathlib import Path
 
 CACHE = Path.home() / ".cache/rofi-clipboard-wayland"
 THEME = Path.home() / ".config/rofi/themes/clipboard.rasi"
-TEXT_ICON = CACHE / "_text.png"
+COLORS = json.loads((Path.home() / ".local/state/theme/colors.json").read_text())
+TEXT_ICON = CACHE / f"_text-{COLORS['panel'][1:]}-{COLORS['faint'][1:]}.png"
 IMAGE = re.compile(r"^\[\[ binary data .* (\w+) (\d+)x(\d+) \]\]$")
 MASK = ["(", "+clone", "-alpha", "extract", "-fill", "black", "-colorize", "100", "-fill", "white",
         "-draw", "roundrectangle 0,0 159,159 18,18", ")", "-alpha", "off", "-compose", "CopyOpacity", "-composite"]
@@ -31,8 +33,8 @@ def thumbnail(line, key):
 
 def text_icon():
     if not TEXT_ICON.exists():
-        sp.run(["magick", "-size", "160x160", "xc:none", "-fill", "#32302f",
-                "-draw", "roundrectangle 0,0 159,159 18,18", "-fill", "#7c6f64",
+        sp.run(["magick", "-size", "160x160", "xc:none", "-fill", COLORS["panel"],
+                "-draw", "roundrectangle 0,0 159,159 18,18", "-fill", COLORS["faint"],
                 "-draw", "roundrectangle 46,52 114,60 4,4", "-draw", "roundrectangle 46,76 114,84 4,4",
                 "-draw", "roundrectangle 46,100 92,108 4,4", str(TEXT_ICON)], stderr=sp.DEVNULL)
     return TEXT_ICON

@@ -56,6 +56,7 @@ bindsym --to-code {
     $mod+d exec ~/.config/rofi/scripts/launcher.sh
     $mod+Mod1+l exec ~/.config/rofi/scripts/powermenu.sh
     $mod+x exec ~/.config/rofi/scripts/scripts-menu.sh
+    $mod+t exec ~/scripts/display/theme.py menu
     $mod+Shift+v exec ~/.config/rofi/scripts/clipboard.py
     $mod+Shift+h exec ~/.config/rofi/scripts/cheatsheet.sh
     $mod+Shift+w exec ~/.config/rofi/scripts/sessions.sh
@@ -123,13 +124,8 @@ mode "resize" {
 gaps inner 3
 default_border pixel 2
 default_floating_border pixel 3
-#                       border  bg      text    indicator child
-client.focused          #962b1f #1d2021 #d5c4a1 #962b1f #962b1f
-client.unfocused        #665c54 #1d2021 #665c54 #665c54 #665c54
-client.focused_inactive #665c54 #1d2021 #665c54 #665c54 #665c54
-client.urgent           #962b1f #1d2021 #d5c4a1 #962b1f #962b1f
-client.placeholder      #665c54 #1d2021 #665c54 #665c54 #665c54
-client.background       #1d2021
+# Window colours and wallpaper: written by ~/scripts/display/theme.py
+include ~/.local/state/theme/sway.conf
 
 # Rounded corners, shadows and blur (SwayFX only)
 include ~/.config/sway/fx.conf

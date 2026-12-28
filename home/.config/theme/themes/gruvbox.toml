@@ -1,0 +1,51 @@
+# Gruvbox dark with the dark red accent, and the Glacier palette in the terminal.
+# Copy this file to make another theme, or run: theme new <image>
+wallpaper = "~/Pictures/wallpapers/Nighthawks.png"
+
+[colors]
+background = "#1d2021"
+surface    = "#3c3836"  # raised: search boxes, selected rows
+muted      = "#665c54"  # borders, inactive things
+soft       = "#a89984"  # secondary text
+text       = "#d5c4a1"
+bright     = "#fbf1c7"  # text on the accent
+accent     = "#962b1f"  # focused window, current workspace
+info       = "#83a598"
+good       = "#b8bb26"
+notice     = "#fabd2f"  # search matches
+warning    = "#fe8019"
+danger     = "#fb4934"
+
+# Optional: finer shades. Anything left out falls back to a colour above.
+[extra]
+danger_background = "#2a1d1c"
+panel      = "#32302f"
+faint      = "#7c6f64"
+base       = "#282828"
+cream      = "#ebdbb2"
+aqua       = "#8ec07c"
+purple     = "#d3869b"
+red_dim    = "#cc241d"
+green_dim  = "#98971a"
+yellow_dim = "#d79921"
+blue_dim   = "#458588"
+aqua_dim   = "#689d6a"
+orange_dim = "#d65d0e"
+
+[terminal]
+background = "#0c1115"
+foreground = "#ffffff"
+cursor     = "#6c6c6c"
+selection_background = "#bd2523"
+selection_foreground = "#0c1115"
+tab_text            = "#eeeeee"
+tab_background      = "#bd2523"
+tab_idle_text       = "#ffffff"
+tab_idle_background = "#0a0e11"
+border      = "#4d4d4d"
+border_idle = "#252525"
+# black, red, green, yellow, blue, magenta, cyan, white, then the bright ones
+palette = [
+    "#2e343c", "#bd0f2f", "#35a770", "#fb9435", "#1f5872", "#bd2523", "#778397", "#ffffff",
+    "#404a55", "#bd0f2f", "#49e998", "#fddf6e", "#2a8bc1", "#ea4727", "#a0b6d3", "#ffffff",
+]

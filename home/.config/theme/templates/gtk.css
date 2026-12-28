@@ -1,0 +1,11 @@
+/* waybar and the to-do card */
+@define-color background {{background}};
+@define-color surface {{surface}};
+@define-color muted {{muted}};
+@define-color soft {{soft}};
+@define-color text {{text}};
+@define-color bright {{bright}};
+@define-color accent {{accent}};
+@define-color info {{info}};
+@define-color warning {{warning}};
+@define-color danger {{danger}};

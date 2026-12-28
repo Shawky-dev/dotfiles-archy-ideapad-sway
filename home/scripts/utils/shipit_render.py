@@ -10,7 +10,8 @@
 # glitch bursts (RGB split, slice tears, scanlines) land on audio hits. On the
 # clip's last big hit the text and the git command explode into flying letters,
 # then a rocket flies in, latches onto the sticker and blasts it off screen.
-import math, multiprocessing, os, subprocess, sys, tempfile, wave
+import json, math, multiprocessing, os, subprocess, sys, tempfile, wave
+from pathlib import Path
 import cairo
 import numpy as np
 
@@ -43,14 +44,15 @@ def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 
-# The user's rice: kitty Glacier colors, sway focused border, starship prompt.
-TERM_BG, TERM_BG_ALPHA = hex_rgb("#0c1115"), 0.95  # kitty background + background_opacity
-TERM_FG = hex_rgb("#ffffff")
-TERM_BLUE = hex_rgb("#1f5872")  # color4: starship os icon + "bold blue" directory
-TERM_GREEN = hex_rgb("#35a770")  # color2: git branch + ❯
-TERM_CURSOR = hex_rgb("#6c6c6c")  # solid block, kitty cursor_blink_interval 0
-KEY_BORDER = hex_rgb("#962b1f")  # sway client.focused red
-KEY_FACE, KEY_LIP = hex_rgb("#2e343c"), hex_rgb("#0c1115")  # color0 / background
+# The user's rice: terminal colors, sway focused border, starship prompt.
+THEME = json.loads((Path.home() / ".local/state/theme/colors.json").read_text())
+TERM_BG, TERM_BG_ALPHA = hex_rgb(THEME["terminal.background"]), 0.95  # kitty background_opacity
+TERM_FG = hex_rgb(THEME["terminal.foreground"])
+TERM_BLUE = hex_rgb(THEME["terminal.4"])  # starship os icon + "bold blue" directory
+TERM_GREEN = hex_rgb(THEME["terminal.2"])  # git branch + ❯
+TERM_CURSOR = hex_rgb(THEME["terminal.cursor"])  # solid block, kitty cursor_blink_interval 0
+KEY_BORDER = hex_rgb(THEME["accent"])  # sway focused border
+KEY_FACE, KEY_LIP = hex_rgb(THEME["terminal.0"]), hex_rgb(THEME["terminal.background"])
 
 rng = np.random.default_rng(42)
 

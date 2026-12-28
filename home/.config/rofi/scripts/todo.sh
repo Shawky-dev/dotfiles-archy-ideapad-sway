@@ -3,6 +3,7 @@
 ## Enter: check/uncheck · type + Enter: add · Shift+Del: delete · Alt+x: clear done · Alt+Up/Down: move
 
 theme="$HOME/.config/rofi/themes/todo.rasi"
+. ~/.local/state/theme/colors.sh
 FILE="$HOME/notes/todo.md"
 mkdir -p "$(dirname "$FILE")"
 touch "$FILE"
@@ -11,7 +12,7 @@ monitor=$(swaymsg -t get_workspaces | jq -r '.[] | select(.focused) | .output')
 "$HOME/scripts/utils/todo-card.py" --here &>/dev/null &
 
 # Key legend under the list, two columns: highlighted key, then what it does
-key() { printf '<span foreground="#d5c4a1"><b>%-*s</b></span>%-*s' "$1" "$2" "$3" "$4"; }
+key() { printf '<span foreground="%s"><b>%-*s</b></span>%-*s' "$theme_text" "$1" "$2" "$3" "$4"; }
 hints=$(
     key 11 "Enter"      12 "(un)check"; key 10 "Shift+Del" 0 "delete";     echo
     key 11 "Type+Enter" 12 "add task";  key 10 "Alt+x"     0 "clear done"; echo

@@ -1,15 +1,12 @@
 /**
  * Rofi : shared look for every menu (imported by the themes in this folder)
- * Grimwood palette; the red accent matches the focused window border.
+ * Colours come from the current theme (~/scripts/display/theme.py).
  **/
 
-@import "~/.config/rofi/colors/grimwood.rasi"
+@import "~/.local/state/theme/rofi.rasi"
 
 * {
     font:             "Iosevka Nerd Font Mono 12";
-    accent:           #962b1f;   /* sway client.focused border */
-    surface:          @background-alt;
-    subtle:           #a89984;
     background-color: transparent;
     text-color:       @foreground;
 }
@@ -84,7 +81,7 @@ element selected.normal {
 }
 element-text {
     text-color:     inherit;
-    highlight:      bold #fabd2f;
+    highlight:      @match;
     vertical-align: 0.5;
 }
 

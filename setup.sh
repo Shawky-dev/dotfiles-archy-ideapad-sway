@@ -230,6 +230,14 @@ stow_dotfiles() {
     stow -d "$ROOT_DIR" -t "$HOME" home
 }
 
+set_default_theme() {
+    # The configs read their colours from generated files, so make them before the first login
+    if [ ! -f "$HOME/.local/state/theme/current" ]; then
+        print_section "Setting the default theme..."
+        "$HOME/scripts/display/theme.py" set gruvbox
+    fi
+}
+
 link_librewolf_profile() {
     # Firefox-style profiles have random folder names, so stow cannot reach them.
     # Point the default profile's chrome/ and user.js at ~/.config/browser_stuff instead.
@@ -323,6 +331,7 @@ chmod_repo_scripts
 chmod_deployed_scripts
 disable_pc_speaker
 stow_dotfiles
+set_default_theme
 link_librewolf_profile
 set_default_browser
 set_default_shell

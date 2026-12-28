@@ -32,17 +32,19 @@ MARGIN_RIGHT = 12
 MARGIN_TOP = 40  # clears the bar
 STATE = Path(GLib.get_user_state_dir()) / "todo-card.json"
 
-CSS = b"""
+# Colours come from the current theme (~/scripts/display/theme.py)
+COLORS = Path(GLib.get_user_state_dir()) / "theme" / "gtk.css"
+CSS = """
 #card {
-    background-color: rgba(29, 32, 33, 0.85);
-    border: 2px solid #962b1f;
+    background-color: alpha(@background, 0.85);
+    border: 2px solid @accent;
     border-radius: 5px;
     padding: 12px 14px;
 }
-label { font-family: "Iosevka Nerd Font Mono"; font-size: 12pt; color: #d5c4a1; }
+label { font-family: "Iosevka Nerd Font Mono"; font-size: 12pt; color: @text; }
 #title { font-weight: bold; font-size: 13pt; }
-#count { color: #a89984; }
-.done { color: #a89984; text-decoration-line: line-through; }
+#count { color: @soft; }
+.done { color: @soft; text-decoration-line: line-through; }
 """
 
 
@@ -259,7 +261,16 @@ def main():
     PIDFILE.write_text(str(os.getpid()))
 
     provider = Gtk.CssProvider()
-    provider.load_from_data(CSS)
+
+    def load_css(*_):
+        try:
+            provider.load_from_data((COLORS.read_text() + CSS).encode())
+        except (OSError, GLib.Error) as e:
+            print(f"Colours not loaded: {e}", file=sys.stderr)
+
+    load_css()
+    colors_watch = Gio.File.new_for_path(str(COLORS)).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, None)
+    colors_watch.connect("changed", load_css)
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
     )

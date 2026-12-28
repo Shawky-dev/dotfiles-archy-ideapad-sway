@@ -1,0 +1,10 @@
+* {
+    background: {{background}};
+    surface:    {{surface}};
+    muted:      {{muted}};
+    subtle:     {{soft}};
+    foreground: {{text}};
+    bright:     {{bright}};
+    accent:     {{accent}};
+    match:      bold {{notice}};
+}

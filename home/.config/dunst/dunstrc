@@ -21,31 +21,11 @@ max_icon_size = 32
 # Same corners as the windows and the rofi menus
 corner_radius = 5
 
-background = "#1d2021"
-foreground = "#d5c4a1"
-
-
-# Grimwood palette; normal uses the red accent from the focused sway border and rofi menus
-[urgency_low]
-default_icon = "~/.config/dunst/icons/low.svg"
-frame_color = "#665c54"
-highlight = "#a89984"
-format = "<b><span foreground='#a89984'>%s</span></b>\n%b"
+# Colours come from dunstrc.d/50-theme.conf, linked there by ~/scripts/display/theme.py
 
 
 [urgency_normal]
-default_icon = "~/.config/dunst/icons/normal.svg"
-frame_color = "#962b1f"
-highlight = "#962b1f"
 format = "<b>%s</b>\n%b"
-
-
-[urgency_critical]
-default_icon = "~/.config/dunst/icons/critical.svg"
-background = "#2a1d1c"
-frame_color = "#fb4934"
-highlight = "#fb4934"
-format = "<b><span foreground='#fb4934'>%s</span></b>\n%b"
 
 
 # Workspace sessions (rofi/scripts/sessions.sh): icons are in the text, one notification at a time
