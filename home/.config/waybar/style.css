@@ -1,19 +1,23 @@
 /* Colours come from the current theme (~/scripts/display/theme.py) */
 @import "../../.local/state/theme/gtk.css";
-* { font-family: "Iosevka Nerd Font", "Noto Sans Arabic UI"; font-size: 10pt; border: none; border-radius: 0; min-height: 0; }
+* { font-family: "Iosevka Nerd Font", "Noto Sans Arabic UI"; font-size: 10.5pt; border: none; border-radius: 0; min-height: 0; }
 window#waybar { background: transparent; color: @text; }
-window#waybar > box { background: alpha(@background, 0.78); border-radius: 9px; padding: 2px 10px; }
+window#waybar > box { background: alpha(@background, 0.9); border: 1px solid @accent; border-radius: 5px; padding: 0 6px; }
 tooltip { background: @background; border: 1px solid @muted; border-radius: 5px; }
 tooltip label { color: @text; }
 
-.module { padding: 0 5px; }
+.module { padding: 0 6px; }
+#custom-open, #custom-close { color: @soft; padding: 0 3px; }
+#custom-open { margin-left: 5px; }
 #workspaces { padding: 0; }
-#workspaces button { color: @muted; padding: 0 6px; }
+#workspaces button { color: @soft; padding: 0 7px; }
 #workspaces button.visible { color: @text; }
 #workspaces button.focused { color: @bright; background: @accent; }
 #workspaces button.urgent { color: @warning; }
 
-#custom-sep1, #custom-sep2, #custom-sep3, #custom-sep4, #custom-media.paused,
+#clock { color: @bright; font-weight: bold; }
+#custom-media.paused { color: @soft; }
+
 #wireplumber.muted, #network.disconnected, #bluetooth.off, #bluetooth.disabled { color: @muted; }
 #mode, #cpu.critical, #memory.critical, #temperature.critical, #battery.critical:not(.charging),
 #idle_inhibitor.activated { color: @accent; }
