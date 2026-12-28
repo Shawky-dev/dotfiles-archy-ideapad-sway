@@ -26,3 +26,6 @@ Thumbs.db
 
 # Tmux plugins (installed by TPM: prefix + I)
 home/.config/tmux/plugins/
+
+# Python
+__pycache__/
