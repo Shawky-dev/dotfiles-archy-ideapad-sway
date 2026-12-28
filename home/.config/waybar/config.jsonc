@@ -4,7 +4,7 @@
   "margin-top": 5, "margin-left": 10, "margin-right": 10,
   "modules-left": [
     "custom/open", "image#cover", "custom/prev", "custom/play", "custom/next", "custom/media", "custom/close",
-    "custom/open", "cpu", "memory", "custom/swap", "temperature", "custom/close", "cffi/glide"
+    "custom/open", "cpu", "memory", "custom/swap", "temperature", "custom/close", "cffi/glide", "cffi/song"
   ],
   "modules-center": ["custom/open", "sway/workspaces", "sway/mode", "clock", "custom/close"],
   "modules-right": [
@@ -13,8 +13,10 @@
     "custom/open", "tray", "custom/close"
   ],
 
-  // Slides the red behind the current workspace (glide/glide.c). Takes no space.
+  // Slides the red behind the current workspace (plugins/glide.c). Takes no space.
   "cffi/glide": { "module_path": ".cache/waybar-glide.so" },
+  // Water that moves with the music, between the song\'s brackets (plugins/song.c)
+  "cffi/song": { "module_path": ".cache/waybar-song.so" },
 
   // Brackets around each group
   "custom/open": { "format": "[", "tooltip": false },

@@ -15,7 +15,7 @@ import sys
 from html import escape
 from pathlib import Path
 
-DIM = json.loads((Path.home() / ".local/state/theme/colors.json").read_text())["muted"]
+DIM = json.loads((Path.home() / ".local/state/theme/colors.json").read_text())["soft"]
 TITLE_MAX = 28
 ARTIST_MAX = 18
 SEP = " · "
