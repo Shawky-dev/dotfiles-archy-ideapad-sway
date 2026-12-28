@@ -65,7 +65,9 @@ run_cmd() {
 			amixer set Master mute
 			systemctl suspend
 		elif [[ $1 == '--logout' ]]; then
-			if [[ "$DESKTOP_SESSION" == 'openbox' ]]; then
+			if [[ -n "$SWAYSOCK" ]]; then
+				swaymsg exit
+			elif [[ "$DESKTOP_SESSION" == 'openbox' ]]; then
 				openbox --exit
 			elif [[ "$DESKTOP_SESSION" == 'bspwm' ]]; then
 				bspc quit
@@ -90,7 +92,9 @@ case ${chosen} in
 		run_cmd --reboot
         ;;
     $lock)
-		if [[ -x '/usr/bin/betterlockscreen' ]]; then
+		if [[ -n "$SWAYSOCK" ]]; then
+			"$HOME/scripts/wayland/lock.sh"
+		elif [[ -x '/usr/bin/betterlockscreen' ]]; then
 			betterlockscreen -l dimblur
 		elif [[ -x '/usr/bin/i3lock' ]]; then
 			i3lock

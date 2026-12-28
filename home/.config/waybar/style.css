@@ -1,0 +1,11 @@
+/* Gruvbox, matched to i3 / rofi / dunst */
+* { font-family: "Iosevka Nerd Font", "Noto Sans Arabic UI"; font-size: 10pt; border: none; border-radius: 0; min-height: 0; }
+window#waybar { background: transparent; color: #d5c4a1; }
+window#waybar > box { background: rgba(29, 32, 33, 0.78); border-radius: 9px; padding: 2px 10px; }
+#workspaces button { color: #665c54; padding: 0 6px; }
+#workspaces button.visible { color: #d5c4a1; }
+#workspaces button.focused { color: #fbf1c7; background: #962b1f; }
+#workspaces button.urgent { color: #fe8019; }
+#mode, .critical, #idle_inhibitor.activated { color: #962b1f; }
+#wireplumber.muted, #network.disconnected { color: #665c54; }
+#cpu, #memory, #temperature, #mpris, #clock, #language, #idle_inhibitor, #wireplumber, #backlight, #battery, #network, #tray { padding: 0 5px; }

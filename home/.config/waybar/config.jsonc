@@ -1,0 +1,21 @@
+// Starter bar; the full polybar port comes later
+{
+  "layer": "top", "position": "top", "height": 25, "spacing": 4,
+  "margin-top": 3, "margin-left": 12, "margin-right": 12,
+  "modules-left": ["mpris", "cpu", "memory", "temperature"],
+  "modules-center": ["sway/workspaces", "sway/mode", "clock"],
+  "modules-right": ["sway/language", "idle_inhibitor", "wireplumber", "backlight", "battery", "network", "tray"],
+  "sway/workspaces": { "disable-scroll": true },
+  "clock": { "format": "{:%I:%M %p}", "format-alt": "{:%d/%m/%y}", "tooltip-format": "<tt>{calendar}</tt>" },
+  "mpris": { "format": "{status_icon} {title}", "title-len": 30, "status-icons": { "playing": "󰏤", "paused": "󰐊" } },
+  "cpu": { "interval": 2, "format": "󰻠 {usage}%", "states": { "critical": 80 }, "on-click-right": "kitty --class float -e btop" },
+  "memory": { "interval": 5, "format": "󰍛 {percentage}%", "states": { "critical": 85 }, "on-click-right": "kitty --class float -e btop" },
+  "temperature": { "interval": 5, "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon", "input-filename": "temp1_input", "critical-threshold": 80, "format": "󰔏 {temperatureC}°C" },
+  "sway/language": { "format": "󰌌 {short}" },
+  "idle_inhibitor": { "format": "{icon}", "format-icons": { "activated": "󰅶", "deactivated": "󰾪" } },
+  "wireplumber": { "format": "󰕾 {volume}%", "format-muted": "󰖁 muted", "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "on-click-right": "pavucontrol" },
+  "backlight": { "device": "amdgpu_bl1", "format": "󰃠 {percent}%", "on-scroll-up": "brightnessctl -q set 5%+", "on-scroll-down": "brightnessctl -q --min-value=1 set 5%-" },
+  "battery": { "bat": "BAT1", "adapter": "ACAD", "states": { "critical": 15 }, "format": "{icon} {capacity}%", "format-charging": "󰂄 {capacity}%", "format-icons": ["󰂎", "󰁺", "󰁼", "󰁾", "󰂁"], "on-click": "~/.config/rofi/scripts/power-modes.sh" },
+  "network": { "format-wifi": "󰖩 {essid}", "format-ethernet": "󰈀", "format-disconnected": "󰖪", "tooltip-format": "{ipaddr}" },
+  "tray": { "icon-size": 16, "spacing": 4 }
+}

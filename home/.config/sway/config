@@ -1,0 +1,131 @@
+# Sway config, ported from ~/.config/i3/config
+# --to-code makes shortcuts work in the Arabic layout too.
+
+set $mod Mod4
+font pango:monospace 8
+floating_modifier $mod
+
+# Hands the session environment to systemd/D-Bus (portals, screen sharing)
+include /etc/sway/config.d/*
+include ~/.config/sway/outputs.conf
+include ~/.config/sway/workspaces.conf
+
+### Input
+input type:keyboard {
+    xkb_layout us,ara
+    xkb_options grp:shifts_toggle,caps:ctrl_modifier
+}
+
+### Autostart
+exec gnome-keyring-daemon --start --components=secrets
+exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+exec dunst
+exec playerctld daemon
+exec nm-applet
+exec blueman-applet
+exec easyeffects --hide-window --service-mode
+exec systemctl --user start opentabletdriver.service
+exec wl-paste --watch cliphist store
+exec waybar
+# Lock after 10 minutes, screens off shortly after, and always lock before sleep
+exec swayidle -w \
+    timeout 600 ~/scripts/wayland/lock.sh \
+    timeout 630 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep ~/scripts/wayland/lock.sh \
+    lock ~/scripts/wayland/lock.sh
+
+### Media and brightness keys (also work while locked)
+bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 2.0 @DEFAULT_AUDIO_SINK@ 10%+
+bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 10%-
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioPause exec playerctl play-pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
+bindsym --locked XF86MonBrightnessUp exec brightnessctl set 10%+
+bindsym --locked XF86MonBrightnessDown exec brightnessctl --min-value=0 set 10%-
+
+### Apps and menus
+bindsym --to-code {
+    $mod+Return exec kitty
+    $mod+q kill
+    $mod+d exec ~/.config/rofi/scripts/launcher.sh
+    $mod+Mod1+l exec ~/.config/rofi/scripts/powermenu.sh
+    $mod+x exec ~/.config/rofi/scripts/scripts-menu.sh
+    $mod+Shift+v exec ~/scripts/wayland/clipboard.sh
+    $mod+Shift+h exec ~/.config/rofi/scripts/cheatsheet.sh
+}
+bindsym Print exec ~/scripts/wayland/screenshot.sh
+bindsym Shift+Print exec ~/scripts/wayland/screenshot.sh ocr
+
+### Windows
+bindsym --to-code {
+    $mod+j focus left
+    $mod+k focus down
+    $mod+l focus up
+    $mod+semicolon focus right
+    $mod+Left focus left
+    $mod+Down focus down
+    $mod+Up focus up
+    $mod+Right focus right
+
+    $mod+Shift+j move left
+    $mod+Shift+k move down
+    $mod+Shift+l move up
+    $mod+Shift+semicolon move right
+    $mod+Shift+Left move left
+    $mod+Shift+Down move down
+    $mod+Shift+Up move up
+    $mod+Shift+Right move right
+
+    $mod+h split h
+    $mod+v split v
+    $mod+f fullscreen toggle
+    $mod+s layout stacking
+    $mod+w layout tabbed
+    $mod+e layout toggle split
+    $mod+Shift+space floating toggle
+    $mod+space focus mode_toggle
+    $mod+a focus parent
+
+    $mod+Shift+c reload
+    $mod+Shift+r reload
+    $mod+Shift+e exec swaynag -t warning -m 'Exit Sway? This ends your session.' -B 'Yes, exit' 'swaymsg exit'
+    $mod+r mode "resize"
+}
+
+mode "resize" {
+    bindsym --to-code {
+        j resize shrink width 10 px or 10 ppt
+        k resize grow height 10 px or 10 ppt
+        l resize shrink height 10 px or 10 ppt
+        semicolon resize grow width 10 px or 10 ppt
+        Left resize shrink width 10 px or 10 ppt
+        Down resize grow height 10 px or 10 ppt
+        Up resize shrink height 10 px or 10 ppt
+        Right resize grow width 10 px or 10 ppt
+        Return mode "default"
+        Escape mode "default"
+        $mod+r mode "default"
+    }
+}
+
+### Look
+gaps inner 3
+default_border pixel 2
+default_floating_border pixel 3
+#                       border  bg      text    indicator child
+client.focused          #962b1f #1d2021 #d5c4a1 #962b1f #962b1f
+client.unfocused        #665c54 #1d2021 #665c54 #665c54 #665c54
+client.focused_inactive #665c54 #1d2021 #665c54 #665c54 #665c54
+client.urgent           #962b1f #1d2021 #d5c4a1 #962b1f #962b1f
+client.placeholder      #665c54 #1d2021 #665c54 #665c54 #665c54
+client.background       #1d2021
+
+### Window rules (app_id = Wayland apps, class = X11 apps through XWayland)
+for_window [app_id="(?i)zathura"] floating enable, resize set 1200 900, move position center
+for_window [app_id="(?i)pavucontrol"] floating enable, resize set 800 500, move position center
+for_window [app_id="(?i)blueberry"] floating enable, resize set 800 500, move position center
+for_window [class="(?i)blueberry"] floating enable, resize set 800 500, move position center
+for_window [app_id="^float$"] floating enable, resize set 1000 600, move position center
