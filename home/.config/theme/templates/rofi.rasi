@@ -1,10 +1,13 @@
 * {
     background: {{background}};
     surface:    {{surface}};
+    glass:      {{background}}ee;   /* slightly see-through background */
+    pane:       {{background}}cc;   /* see-through window, blurred by SwayFX */
     muted:      {{muted}};
     subtle:     {{soft}};
     foreground: {{text}};
     bright:     {{bright}};
     accent:     {{accent}};
+    banner:     url("{{banner}}", width);
     match:      bold {{notice}};
 }

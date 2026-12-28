@@ -30,6 +30,8 @@ exec waybar
 exec ~/scripts/utils/todo-card.py
 # Saved screen layout and zoom (also after a reload)
 exec_always ~/scripts/display/monitor-layout.py
+# ...and again whenever a screen is plugged in or removed
+exec ~/scripts/display/monitor-layout.py watch
 # Lock after 10 minutes, screens off shortly after, and always lock before sleep
 exec swayidle -w \
     timeout 600 ~/scripts/system/lock.sh \

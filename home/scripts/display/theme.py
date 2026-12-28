@@ -34,6 +34,7 @@ FALLBACK = {
 }
 REQUIRED = ["background", "surface", "muted", "soft", "text", "bright", "accent",
             "info", "good", "notice", "warning", "danger"]
+BANNER = "1120x284"  # launcher banner, twice its size on screen so it stays sharp when zoomed
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
 
@@ -69,7 +70,8 @@ def load(name):
     wallpaper = Path(data.get("wallpaper", "")).expanduser()
     if not wallpaper.is_file():
         sys.exit(f"{name}: wallpaper not found: {wallpaper}")
-    return colors | {"wallpaper": str(wallpaper)}
+    return colors | {"wallpaper": str(wallpaper), "banner": str(STATE / "banner.png"),
+                     "banner_crop": str(data.get("banner", ""))}
 
 
 def render(theme):
@@ -91,6 +93,17 @@ def render(theme):
     return files
 
 
+def make_banner(theme):
+    """Cut the launcher banner out of the wallpaper."""
+    crop = ["-crop", theme["banner_crop"], "+repage"] if theme["banner_crop"] else []
+    tmp = STATE / ".banner.new.png"
+    if quiet("magick", theme["wallpaper"], *crop, "-resize", f"{BANNER}^", "-gravity", "center",
+             "-extent", BANNER, str(tmp)):
+        print("Couldn't make the launcher banner from the wallpaper", file=sys.stderr)
+    else:
+        tmp.replace(STATE / "banner.png")
+
+
 def quiet(*cmd):
     try:
         return sp.run(cmd, stdout=sp.DEVNULL, stderr=sp.DEVNULL, timeout=5).returncode
@@ -99,8 +112,10 @@ def quiet(*cmd):
 
 
 def set_theme(name):
-    files = render(load(name))
+    theme = load(name)
+    files = render(theme)
     STATE.mkdir(parents=True, exist_ok=True)
+    make_banner(theme)
     for filename, text in files.items():
         tmp = STATE / f".{filename}.new"
         tmp.write_text(text)
@@ -133,6 +148,8 @@ def set_wallpaper(image):
     text, n = re.subn(r'(?m)^wallpaper\s*=.*$', lambda _: f'wallpaper = "{short(image)}"', path.read_text(), count=1)
     if not n:
         sys.exit(f"No wallpaper line in {path}")
+    # The old banner position was picked for the old wallpaper
+    text = re.sub(r'(?m)^banner\s*=.*\n', "", text)
     path.write_text(text)
     set_theme(name)
 

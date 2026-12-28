@@ -1,6 +1,9 @@
 # Gruvbox dark with the dark red accent, and the Glacier palette in the terminal.
 # Copy this file to make another theme, or run: theme new <image>
 wallpaper = "~/Pictures/wallpapers/Nighthawks.png"
+# Part of the wallpaper shown in the app launcher: WIDTHxHEIGHT+X+Y, about 4 times as wide as tall.
+# Optional; without it the launcher shows a strip from the middle.
+banner = "760x192+820+403"
 
 [colors]
 background = "#1d2021"
