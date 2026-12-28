@@ -26,7 +26,7 @@ exec blueman-applet
 exec easyeffects --hide-window --service-mode
 exec systemctl --user start opentabletdriver.service
 exec wl-paste --watch cliphist store
-exec waybar
+exec ~/.config/waybar/glide/start.sh
 exec ~/scripts/utils/todo-card.py
 # Saved screen layout and zoom (also after a reload)
 exec_always ~/scripts/display/monitor-layout.py

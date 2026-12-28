@@ -4,7 +4,7 @@
   "margin-top": 5, "margin-left": 10, "margin-right": 10,
   "modules-left": [
     "custom/open", "image#cover", "custom/prev", "custom/play", "custom/next", "custom/media", "custom/close",
-    "custom/open", "cpu", "memory", "custom/swap", "temperature", "custom/close"
+    "custom/open", "cpu", "memory", "custom/swap", "temperature", "custom/close", "cffi/glide"
   ],
   "modules-center": ["custom/open", "sway/workspaces", "sway/mode", "clock", "custom/close"],
   "modules-right": [
@@ -12,6 +12,9 @@
     "custom/open", "battery", "bluetooth", "network", "custom/close",
     "custom/open", "tray", "custom/close"
   ],
+
+  // Slides the red behind the current workspace (glide/glide.c). Takes no space.
+  "cffi/glide": { "module_path": ".cache/waybar-glide.so" },
 
   // Brackets around each group
   "custom/open": { "format": "[", "tooltip": false },
@@ -25,8 +28,8 @@
   "custom/media": { "exec": "~/.config/waybar/scripts/media.py", "return-type": "json", "restart-interval": 5, "on-click": "playerctl play-pause", "on-scroll-up": "playerctl volume 0.05+", "on-scroll-down": "playerctl volume 0.05-" },
 
   // System: left-click details, right-click btop
-  "cpu": { "interval": 2, "format": "󰻠  {usage}%", "states": { "critical": 80 }, "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
-  "memory": { "interval": 5, "format": "󰍛  {percentage}%", "states": { "critical": 85 }, "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
+  "cpu": { "interval": 2, "format": "󰍛  {usage}%", "states": { "critical": 80 }, "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
+  "memory": { "interval": 5, "format": "RAM {percentage}%", "states": { "critical": 85 }, "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
   "custom/swap": { "exec": "awk '/^SwapTotal/ { t = $2 } /^SwapFree/ { f = $2 } END { print (t - f > 0 ? int((t - f) * 100 / t) \"%\" : \"\") }' /proc/meminfo", "interval": 10, "format": "󰾴  {}", "hide-empty-text": true, "tooltip": false },
   "temperature": { "interval": 5, "hwmon-path-abs": "/sys/devices/pci0000:00/0000:00:18.3/hwmon", "input-filename": "temp1_input", "critical-threshold": 80, "format": "󰔏  {temperatureC}°C", "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
 

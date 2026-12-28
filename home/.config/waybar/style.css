@@ -2,7 +2,7 @@
 @import "../../.local/state/theme/gtk.css";
 * { font-family: "Iosevka Nerd Font", "Noto Sans Arabic UI"; font-size: 10.5pt; border: none; border-radius: 0; min-height: 0; }
 window#waybar { background: transparent; color: @text; }
-window#waybar > box { background: alpha(@background, 0.9); border: 1px solid @accent; border-radius: 5px; padding: 0 6px; }
+window#waybar > box { background: alpha(@background, 0.55); border: 1px solid @accent; border-radius: 5px; padding: 0 6px; }
 tooltip { background: @background; border: 1px solid @muted; border-radius: 5px; }
 tooltip label { color: @text; }
 
@@ -13,6 +13,8 @@ tooltip label { color: @text; }
 #workspaces button { color: @soft; padding: 0 7px; }
 #workspaces button.visible { color: @text; }
 #workspaces button.focused { color: @bright; background: @accent; }
+/* glide/glide.c draws the red itself, so it can slide */
+#workspaces.glide button.focused { background: transparent; }
 #workspaces button.urgent { color: @warning; }
 
 #clock { color: @bright; font-weight: bold; }

@@ -5,9 +5,11 @@ Follows playerctl and prints one JSON line per change. Titles are cleaned of
 YouTube-style junk and shortened; waybar handles right-to-left text itself.
 Each change also refreshes the cover and the media buttons (signal 8).
 """
+import ctypes
 import json
 import re
 import select
+import signal
 import subprocess
 import sys
 from html import escape
@@ -103,7 +105,10 @@ def show(line):
 
 def main():
     cmd = ["playerctl", "--player=playerctld,%any", "metadata", "--follow", "--format", FORMAT]
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=0) as proc:
+    # Waybar kills this script when it reloads; take playerctl along (1 = PR_SET_PDEATHSIG)
+    libc = ctypes.CDLL(None)
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=0,
+                          preexec_fn=lambda: libc.prctl(1, signal.SIGTERM)) as proc:
         shown = False
         while True:
             # playerctl says nothing when the last player quits, so check now and then
