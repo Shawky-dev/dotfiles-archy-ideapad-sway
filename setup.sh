@@ -35,6 +35,7 @@ PACMAN_PACKAGES=(
     swayidle
     waybar
     xorg-xwayland
+    xorg-xhost
     xdg-desktop-portal-wlr
     xdg-desktop-portal-gtk
     wl-clipboard
