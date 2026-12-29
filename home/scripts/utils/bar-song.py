@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Rofi : choose the music animation and the album cover's touches in the bar.
+"""Rofi : the song in the bar: its animation, its colour, how it moves, the album cover.
 
-Scroll to try a look, Enter keeps it or flips a switch, Esc closes. Saved in
-~/.local/state/bar-song; ~/.config/waybar/plugins/song.c does the drawing.
+The main menu shows what is set and opens a small page for each part; Esc goes back.
+Saved in ~/.local/state/bar-song; ~/.config/waybar/plugins/song.c does the drawing.
 """
 import json
 import os
@@ -24,27 +24,23 @@ LOOKS = {
     "bars": ("Bars", "equalizer"),
     "off": ("Off", "no animation"),
 }
-SWITCHES = {
-    "opposite": ("Opposite colour", "off: the main colour of the theme"),
+# Pages of switches: name in the state file, title, description
+MOVEMENT = {
+    "strong": ("Strong", "off: calmer"),
     "drops": ("Splashes", "drops jump out on the beat"),
-    "strong": ("Strong", "off: calmer movement"),
     "volume": ("Level by volume", "100% volume is half full"),
     "mouse": ("Play with the mouse", "stir it, flick it, click it"),
     "still": ("Stay when paused", "off: drains away"),
-    "round": ("Cover: rounder", "2 px corners, off: 1 px"),
-    "dips": ("Cover: in water", "the water passes in front of it"),
-    "floats": ("Cover: floating", "bobs and tilts with the waves"),
-    "dims": ("Cover: dim", "darker while paused"),
-    "fades": ("Cover: soft change", "a new one fades in gently"),
 }
-ONLY_WATER = {"drops", "volume", "mouse", "still", "dips", "floats"}  # shown only while water is chosen
-COVER = {"round", "dims", "fades"}  # also without an animation
-
-
-def shown(look):
-    if look == "off":
-        return [s for s in SWITCHES if s in COVER]
-    return [s for s in SWITCHES if look == "water" or s not in ONLY_WATER]
+COVER = {
+    "round": ("Rounder corners", "2 px, off: 1 px"),
+    "dips": ("In the water", "the water passes in front"),
+    "floats": ("Floating", "bobs and tilts with the waves"),
+    "dims": ("Dim when paused", "darker until it plays again"),
+    "fades": ("Soft change", "a new one fades in gently"),
+}
+ALL = ["opposite", *MOVEMENT, *COVER]
+ONLY_WATER = {"drops", "volume", "mouse", "still", "dips", "floats"}
 
 
 def write(path, text):
@@ -58,7 +54,43 @@ def key(text):
 
 
 def setting(look, on):
-    return " ".join([look, *(s for s in SWITCHES if s in on)]) + "\n"
+    return " ".join([look, *(s for s in ALL if s in on)]) + "\n"
+
+
+def menu(title, rows, at, hint, *options):
+    """Index of the chosen row, None on Esc."""
+    picked = sp.run(
+        [ROFI, "-dmenu", "-i", "-no-custom", "-format", "i", "-p", f"󰎇  {title}", "-theme", THEME,
+         "-theme-str", f"listview {{ lines: {len(rows)}; }}", "-selected-row", str(at), "-mesg", hint, *options],
+        input="\n".join(rows), text=True, stdout=sp.PIPE,
+    ).stdout.strip()
+    return int(picked) if picked.isdigit() else None
+
+
+def choose_look(look, on):
+    rows = [f"{'●' if name == look else '○'}  {title:<10}{about}" for name, (title, about) in LOOKS.items()]
+    write(ROWS, json.dumps({key(row): setting(name, on) for name, row in zip(LOOKS, rows)}))
+    picked = menu("Animation", rows, list(LOOKS).index(look), "Scroll to try, Enter to keep, Esc to go back",
+                  "-on-selection-changed", f"{Path(__file__).resolve()} --preview {{entry}}")
+    look = look if picked is None else list(LOOKS)[picked]
+    write(STATE, setting(look, on))
+    return look
+
+
+def usable(page, look):
+    """The switches that do something with this animation."""
+    return [s for s in page if look == "water" or s not in ONLY_WATER]
+
+
+def flip_switches(title, page, look, on):
+    names, at = usable(page, look), 0
+    while True:
+        rows = [f"{'󰄲' if name in on else '󰄱'}  {page[name][0]:<22}{page[name][1]}" for name in names]
+        at = menu(title, rows, at, "Enter to switch, Esc to go back")
+        if at is None:
+            return
+        on ^= {names[at]}
+        write(STATE, setting(look, on))
 
 
 def main():
@@ -70,36 +102,29 @@ def main():
     words = (STATE.read_text() if STATE.exists() else DEFAULT).split() or ["off"]
     look = words[0] if words[0] in LOOKS else "off"
     on = set(words[1:])
-    at = list(LOOKS).index(look)
+    at = 0
     while True:
-        names = [*LOOKS, *shown(look)]
-        rows, shows = [], {}
-        for name in names:
-            title, about = (LOOKS | SWITCHES)[name]
-            if name in LOOKS:
-                mark = "●" if name == look else "○"
-            else:
-                mark = "󰄲" if name in on else "󰄱"
-            rows.append(f"{mark}  {title:<22}{about}")
-            shows[key(rows[-1])] = setting(name if name in LOOKS else look, on)
-        write(ROWS, json.dumps(shows))
-        picked = sp.run(
-            [ROFI, "-dmenu", "-i", "-no-custom", "-format", "i", "-p", "󰎇  Song", "-theme", THEME,
-             "-theme-str", f"listview {{ lines: {min(len(rows), 10)}; }}", "-selected-row", str(at),
-             "-mesg", "Scroll to try, Enter to choose, Esc to close",
-             "-on-selection-changed", f"{Path(__file__).resolve()} --preview {{entry}}"],
-            input="\n".join(rows), text=True, stdout=sp.PIPE,
-        ).stdout.strip()
-        if picked.isdigit():
-            at = int(picked)
-            name = names[at]
-            if name in LOOKS:
-                look = name
-            else:
-                on ^= {name}
-        write(STATE, setting(look, on))
-        if not picked.isdigit():
+        def count(page):
+            names = usable(page, look)
+            return f"{len(on.intersection(names))} of {len(names)} on"
+
+        parts = {"Animation": LOOKS[look][0]}
+        if look != "off":
+            parts["Colour"] = "Opposite of the theme" if "opposite" in on else "Theme"
+            parts["Movement"] = count(MOVEMENT)
+        parts["Album cover"] = count(COVER)
+        picked = menu("Song", [f"{part:<16}{now}" for part, now in parts.items()], at,
+                      "Enter to change, Esc to close")
+        if picked is None:
             return
+        at, part = picked, list(parts)[picked]
+        if part == "Animation":
+            look = choose_look(look, on)
+        elif part == "Colour":
+            on ^= {"opposite"}
+            write(STATE, setting(look, on))
+        else:
+            flip_switches(part, MOVEMENT if part == "Movement" else COVER, look, on)
 
 
 if __name__ == "__main__":
