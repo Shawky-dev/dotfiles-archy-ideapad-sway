@@ -60,6 +60,9 @@ PACMAN_PACKAGES=(
     rofi
     dunst
     kitty
+    dolphin
+    kdegraphics-thumbnailers
+    ffmpegthumbs
     zsh
     zsh-completions
     zsh-autosuggestions
@@ -238,6 +241,14 @@ set_default_theme() {
     fi
 }
 
+set_file_manager() {
+    # KDE apps rewrite kdeglobals themselves, so it is set here and not kept in the repo
+    print_section "Setting up Dolphin..."
+    xdg-mime default org.kde.dolphin.desktop inode/directory
+    kwriteconfig6 --file kdeglobals --group UiSettings --key ColorScheme current-theme
+    kwriteconfig6 --file kdeglobals --group Icons --key Theme breeze-dark
+}
+
 link_librewolf_profile() {
     # Firefox-style profiles have random folder names, so stow cannot reach them.
     # Point the default profile's chrome/ and user.js at ~/.config/browser_stuff instead.
@@ -332,6 +343,7 @@ chmod_deployed_scripts
 disable_pc_speaker
 stow_dotfiles
 set_default_theme
+set_file_manager
 link_librewolf_profile
 set_default_browser
 set_default_shell

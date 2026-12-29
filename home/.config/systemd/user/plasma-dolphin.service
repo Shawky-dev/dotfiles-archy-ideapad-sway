@@ -1,0 +1,11 @@
+# "Show in folder" from other apps starts Dolphin through this. The same as the packaged
+# service, plus the text size from ~/.local/share/applications/org.kde.dolphin.desktop
+[Unit]
+Description=Dolphin file manager
+PartOf=graphical-session.target
+
+[Service]
+Environment=QT_FONT_DPI=160
+ExecStart=/usr/bin/dolphin --daemon
+BusName=org.freedesktop.FileManager1
+Slice=background.slice

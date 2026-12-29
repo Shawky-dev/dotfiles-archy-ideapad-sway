@@ -1,0 +1,15 @@
+# Dolphin with larger text: it has no size setting outside Plasma (its font is in fontconfig/fonts.conf).
+# 160 makes the standard 9 pt as large as the 15 pt of the terminal (kitty.conf); 96 is normal.
+# "Show in folder" from other apps: ~/.config/systemd/user/plasma-dolphin.service
+[Desktop Entry]
+Name=Dolphin
+Exec=env QT_FONT_DPI=160 dolphin %u
+Icon=org.kde.dolphin
+Type=Application
+Categories=Qt;KDE;System;FileTools;FileManager;
+GenericName=File Manager
+Comment=Manage your files
+MimeType=inode/directory;
+InitialPreference=10
+Keywords=files;file management;file browsing;samba;network shares;Explorer;Finder;
+StartupWMClass=dolphin

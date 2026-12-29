@@ -26,6 +26,7 @@ CURRENT = STATE / "current"
 LINKS = {
     "dunst.conf": HOME / ".config/dunst/dunstrc.d/50-theme.conf",
     "btop.theme": HOME / ".config/btop/themes/current.theme",
+    "kde.colors": HOME / ".local/share/color-schemes/current-theme.colors",
 }
 FALLBACK = {
     "danger_background": "background", "panel": "surface", "faint": "muted", "base": "background",
@@ -128,7 +129,7 @@ def set_theme(name):
             link.symlink_to(STATE / source)
         else:
             print(f"Left {link} alone: it isn't a link", file=sys.stderr)
-    # Apply live. rofi, btop and the lock screen read their files when they start,
+    # Apply live. rofi, btop, Dolphin and the lock screen read their files when they start,
     # and the to-do card watches its own.
     for line in files["sway.conf"].splitlines():
         if line and not line.startswith("#"):
