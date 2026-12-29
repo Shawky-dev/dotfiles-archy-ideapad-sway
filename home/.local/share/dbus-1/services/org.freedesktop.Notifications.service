@@ -1,0 +1,4 @@
+# Starts our notifications instead of dunst when an app sends one and nothing is running
+[D-BUS Service]
+Name=org.freedesktop.Notifications
+Exec=/bin/sh -c 'exec "$HOME/scripts/utils/notifications.py"'
