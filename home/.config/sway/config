@@ -28,6 +28,9 @@ exec systemctl --user start opentabletdriver.service
 exec wl-paste --watch cliphist store
 exec ~/.config/waybar/plugins/start.sh
 exec ~/scripts/utils/todo-card.py
+# Dark mode: older GTK apps take it from gtk-3.0/settings.ini, but only with this theme
+exec_always gsettings set org.gnome.desktop.interface gtk-theme Adwaita
+exec_always gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 # Saved screen layout and zoom (also after a reload)
 exec_always ~/scripts/display/monitor-layout.py
 # ...and again whenever a screen is plugged in or removed
