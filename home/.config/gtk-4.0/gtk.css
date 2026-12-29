@@ -1,3 +1,6 @@
+/* Colours for libadwaita apps, from the current theme */
+@import url("../../.local/state/theme/libadwaita.css");
+
 /* At most 2px corners in every app, like the windows, menus and bar.
  * Round choice buttons stay round, or they'd look like checkboxes. */
 * { border-radius: 2px; }

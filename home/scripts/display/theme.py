@@ -18,6 +18,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+import gtk_theme
+
 HOME = Path.home()
 CONF = HOME / ".config/theme"
 STATE = HOME / ".local/state/theme"
@@ -27,6 +29,7 @@ LINKS = {
     "dunst.conf": HOME / ".config/dunst/dunstrc.d/50-theme.conf",
     "btop.theme": HOME / ".config/btop/themes/current.theme",
     "kde.colors": HOME / ".local/share/color-schemes/current-theme.colors",
+    "gtk": HOME / ".local/share/themes/current-theme",
 }
 FALLBACK = {
     "danger_background": "background", "panel": "surface", "faint": "muted", "base": "background",
@@ -121,6 +124,11 @@ def set_theme(name):
         tmp = STATE / f".{filename}.new"
         tmp.write_text(text)
         tmp.replace(STATE / filename)
+    for version, css in gtk_theme.themes(theme).items():
+        folder = STATE / "gtk" / version
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / ".gtk.css.new").write_text(css)
+        (folder / ".gtk.css.new").replace(folder / "gtk.css")
     CURRENT.write_text(name + "\n")
     for source, link in LINKS.items():
         link.parent.mkdir(parents=True, exist_ok=True)
@@ -129,7 +137,7 @@ def set_theme(name):
             link.symlink_to(STATE / source)
         else:
             print(f"Left {link} alone: it isn't a link", file=sys.stderr)
-    # Apply live. rofi, btop, Dolphin and the lock screen read their files when they start,
+    # Apply live. rofi, btop, Dolphin, libadwaita apps and the lock screen read their files when they start,
     # and the to-do card watches its own.
     for line in files["sway.conf"].splitlines():
         if line and not line.startswith("#"):
@@ -137,6 +145,8 @@ def set_theme(name):
     quiet("pkill", "-USR2", "-x", "waybar")
     quiet("pkill", "-USR1", "-x", "kitty")
     quiet("dunstctl", "reload")
+    for gtk in ("Adwaita", "current-theme"):  # GTK apps only read a theme again when its name changes
+        quiet("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", gtk)
     print(f"Theme: {name}")
 
 
