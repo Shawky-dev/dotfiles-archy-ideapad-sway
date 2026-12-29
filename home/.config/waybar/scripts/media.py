@@ -32,8 +32,9 @@ DASH = re.compile(r"\s+[-–—]\s+")
 # Bare quality tags at the end: "Song 4K", "Song HD"
 QUALITY_TAIL = re.compile(r"(?:\s+(?:4k|hd|hq|1080p|720p))+$", re.I)
 
-FIELDS = ["player", "status", "artist", "title", "url"]
-FORMAT = "\t".join("{{%s}}" % f for f in ["playerName", "status", "artist", "title", "xesam:url"])
+# The cover is only here to be told when it changes: players may send it after the title
+FIELDS = ["player", "status", "artist", "title", "url", "cover"]
+FORMAT = "\t".join("{{%s}}" % f for f in ["playerName", "status", "artist", "title", "xesam:url", "mpris:artUrl"])
 
 
 def icon_for(player, url):

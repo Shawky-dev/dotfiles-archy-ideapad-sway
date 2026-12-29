@@ -3,7 +3,7 @@
   "layer": "top", "position": "top", "height": 32, "spacing": 0,
   "margin-top": 5, "margin-left": 10, "margin-right": 10,
   "modules-left": [
-    "custom/open", "image#cover", "custom/prev", "custom/play", "custom/next", "custom/media", "custom/close",
+    "custom/open#song", "image#cover", "custom/prev", "custom/play", "custom/next", "custom/media", "custom/close#song",
     "custom/open", "cpu", "memory", "custom/swap", "temperature", "custom/close", "cffi/glide", "cffi/song"
   ],
   "modules-center": ["custom/open", "sway/workspaces", "sway/mode", "clock", "custom/close"],
@@ -21,6 +21,9 @@
   // Brackets around each group
   "custom/open": { "format": "[", "tooltip": false },
   "custom/close": { "format": "]", "tooltip": false },
+  // The song's own pair, gone when nothing plays
+  "custom/open#song": { "exec": "~/.config/waybar/scripts/media-button.sh open", "interval": "once", "signal": 8, "tooltip": false },
+  "custom/close#song": { "exec": "~/.config/waybar/scripts/media-button.sh close", "interval": "once", "signal": 8, "tooltip": false },
 
   // Media (media.py sends signal 8 on every change)
   "image#cover": { "exec": "~/.config/waybar/scripts/cover.sh", "size": 19, "signal": 8, "interval": 0 },
