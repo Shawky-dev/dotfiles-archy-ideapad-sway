@@ -31,6 +31,7 @@ PACMAN_PACKAGES=(
     blueman
     bluez-utils
     swaybg
+    gtklock
     swaylock
     swayidle
     waybar

@@ -1,0 +1,30 @@
+/** Rofi : Lock screen designs (~/scripts/system/lock-designs.py): the list, and the chosen one next to it **/
+
+@import "~/.config/rofi/themes/shared.rasinc"
+
+window { width: 1120px; }
+
+mainbox { children: [ "inputbar", "designs", "message" ]; }
+
+inputbar { padding: 60px 14px 14px; }
+
+designs {
+    orientation: horizontal;
+    children:    [ "listview", "icon-current-entry" ];
+}
+
+listview {
+    lines:   12;
+    dynamic: false;
+    padding: 10px 14px 14px;
+}
+
+element { padding: 6px 12px; }
+
+icon-current-entry {
+    size:           660px;
+    squared:        false;
+    expand:         false;
+    vertical-align: 0.5;
+    padding:        0px 14px 0px 0px;
+}
