@@ -2,8 +2,8 @@
 @import "../../.local/state/theme/gtk.css";
 * { font-family: "Iosevka Nerd Font", "Noto Sans Arabic UI"; font-size: 10.5pt; border: none; border-radius: 0; min-height: 0; }
 window#waybar { background: transparent; color: @text; }
-window#waybar > box { background: alpha(@background, 0.55); border: 1px solid @accent; border-radius: 5px; padding: 0 6px; }
-tooltip { background: @background; border: 1px solid @muted; border-radius: 5px; }
+window#waybar > box { background: alpha(@background, 0.55); border: 1px solid @accent; border-radius: 2px; padding: 0 6px; }
+tooltip { background: @background; border: 1px solid @muted; border-radius: 2px; }
 tooltip label { color: @text; }
 
 .module { padding: 0 6px; }
@@ -18,6 +18,7 @@ tooltip label { color: @text; }
 #workspaces button.urgent { color: @warning; }
 
 #clock { color: @bright; font-weight: bold; }
+#image.empty { padding: 0; }
 #custom-media.paused { color: @soft; }
 
 #wireplumber.muted, #network.disconnected, #bluetooth.off, #bluetooth.disabled { color: @muted; }

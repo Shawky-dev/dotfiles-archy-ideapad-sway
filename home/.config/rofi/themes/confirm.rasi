@@ -6,7 +6,7 @@ window       { width: 300px; }
 mainbox      { children: [ "banner-strip", "message", "listview" ]; }
 banner-strip {
     padding:          28px 0px;
-    border-radius:    4px 4px 0px 0px;
+    border-radius:    1px 1px 0px 0px;
     background-image: @banner;
     children:         [ ];
     expand:           false;

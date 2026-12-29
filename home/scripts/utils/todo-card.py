@@ -38,7 +38,7 @@ CSS = """
 #card {
     background-color: alpha(@background, 0.85);
     border: 2px solid @accent;
-    border-radius: 5px;
+    border-radius: 2px;
     padding: 12px 14px;
 }
 label { font-family: "Iosevka Nerd Font Mono"; font-size: 12pt; color: @text; }

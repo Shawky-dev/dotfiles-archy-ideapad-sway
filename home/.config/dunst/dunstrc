@@ -19,7 +19,7 @@ icon_theme = "breeze-dark, hicolor"
 enable_recursive_icon_lookup = true
 max_icon_size = 32
 # Same corners as the windows and the rofi menus
-corner_radius = 5
+corner_radius = 2
 
 # Colours come from dunstrc.d/50-theme.conf, linked there by ~/scripts/display/theme.py
 

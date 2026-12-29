@@ -22,7 +22,7 @@ window {
     width:            560px;
     border:           1px solid;
     border-color:     @muted;
-    border-radius:    5px;   /* window corner radius */
+    border-radius:    2px;   /* window corner radius */
     background-color: @pane;
 }
 
@@ -34,7 +34,7 @@ mainbox {
  * and a quarter as high, so narrow menus need less padding above the box. */
 inputbar {
     padding:          84px 14px 14px;
-    border-radius:    4px 4px 0px 0px;
+    border-radius:    1px 1px 0px 0px;
     background-image: @banner;
     children:         [ "searchbox" ];
 }
@@ -42,7 +42,7 @@ searchbox {
     orientation:      horizontal;
     spacing:          14px;
     padding:          10px 14px;
-    border-radius:    4px;
+    border-radius:    2px;
     background-color: @glass;
     children:         [ "prompt", "entry" ];
 }
@@ -77,7 +77,7 @@ element {
     spacing:       12px;
     padding:       10px 14px;
     border:        0px;
-    border-radius: 4px;
+    border-radius: 2px;
     cursor:        pointer;
 }
 element normal.normal, element alternate.normal {
