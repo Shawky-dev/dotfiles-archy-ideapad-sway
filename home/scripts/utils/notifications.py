@@ -270,6 +270,11 @@ class Daemon:
                 row.born = time.time()
                 self.add(row)
         self.tell("paused", "waitingLength")
+        self.tell_bar()
+
+    def tell_bar(self):
+        """The bar's do not disturb button changes at once instead of asking again and again."""
+        sp.Popen(["pkill", "-RTMIN+9", "-x", "waybar"])
 
     # ---- time ----
 
@@ -571,16 +576,20 @@ class Daemon:
 
 
 def main():
+    running = []
+
     def on_bus(bus, _name):
         daemon = Daemon(bus)
         for interface in Gio.DBusNodeInfo.new_for_xml(API).interfaces:
             bus.register_object(PATH, interface, daemon.call, daemon.get, daemon.set)
+        running.append(daemon)
 
     def on_lost(*_):
         print("Another notification program is running (dunst?)", file=sys.stderr)
         Gtk.main_quit()
 
-    Gio.bus_own_name(Gio.BusType.SESSION, BUS, Gio.BusNameOwnerFlags.DO_NOT_QUEUE, on_bus, None, on_lost)
+    Gio.bus_own_name(Gio.BusType.SESSION, BUS, Gio.BusNameOwnerFlags.DO_NOT_QUEUE, on_bus,
+                     lambda *_: running[0].tell_bar(), on_lost)
     Gtk.main()
 
 
