@@ -1,4 +1,4 @@
-//! Titles and artists tidied up, for English and Arabic. The rules of the old media.py;
+//! Titles and artists tidied up, for English and Arabic. Checked against tests/ fixtures;
 //! tests/fixtures.rs holds its answers.
 
 use regex::Regex;
