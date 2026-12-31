@@ -24,6 +24,7 @@ PACMAN_PACKAGES=(
     jq
     gnome-keyring
     pipewire-pulse
+    wireplumber
     pavucontrol
     playerctl
     polkit-gnome
@@ -47,12 +48,19 @@ PACMAN_PACKAGES=(
     wl-mirror
     wayvnc
     openssl
+    openssh
     gtk-layer-shell
     gst-plugins-good
     gst-plugins-bad-libs
     python-numpy
     python-gobject
     python-cairo
+    python-websocket-client
+    json-glib
+    rust
+    greetd
+    plymouth
+    xdg-utils
     imagemagick
     libnotify
     pacman-contrib
@@ -61,6 +69,8 @@ PACMAN_PACKAGES=(
     rofi
     dunst
     kitty
+    tmux
+    btop
     dolphin
     kdegraphics-thumbnailers
     ffmpegthumbs
@@ -84,14 +94,12 @@ PACMAN_PACKAGES=(
     tesseract-data-eng
     ffmpeg
     zathura
+    zathura-pdf-mupdf
     vlc
     acpi
     acpi_call
     cpupower
-    tlp
-    tlp-rdw
-    mpc
-    mpd
+    power-profiles-daemon
     docker
     ttf-iosevka-nerd
     ttf-jetbrains-mono-nerd
@@ -102,11 +110,10 @@ PACMAN_PACKAGES=(
     breeze
     breeze-gtk
     breeze-icons
-    gnome-keyring
     libsecret
     seahorse
     python-i3ipc
-    librewolf
+    firefox
     stow
 )
 
@@ -114,8 +121,7 @@ REQUIRED_AUR_PACKAGES=(
     swayfx
     fzf-tab-git
     visual-studio-code-bin
-    blueberry
-    optimus-manager-git
+    opentabletdriver
 )
 
 OPTIONAL_AUR_PACKAGES=(
