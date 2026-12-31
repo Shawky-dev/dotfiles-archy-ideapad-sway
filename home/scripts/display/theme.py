@@ -39,6 +39,8 @@ FALLBACK = {
 }
 REQUIRED = ["background", "surface", "muted", "soft", "text", "bright", "accent",
             "info", "good", "notice", "warning", "danger"]
+# Redraws the boot menu, if it is installed: github.com/Shawky-dev/grub, themed/install.sh
+GRUB = Path("/usr/local/bin/grub-theme")
 BANNER = "1120x284"  # menu banner, twice its size on screen so it stays sharp when zoomed
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
@@ -152,6 +154,9 @@ def set_theme(name):
     for gtk in ("Adwaita", "current-theme"):  # GTK apps only read a theme again when its name changes
         quiet("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", gtk)
         quiet("gsettings", "set", "org.gnome.desktop.interface", "icon-theme", gtk)
+    if GRUB.exists():  # goes on by itself; errors are in journalctl -t grub-theme
+        colors = [theme[k].lstrip("#").lower() for k in ("background", "surface", "text", "bright", "accent")]
+        sp.Popen(["systemd-cat", "-t", "grub-theme", "sudo", "-n", str(GRUB), *colors], start_new_session=True)
     print(f"Theme: {name}")
 
 
