@@ -1,1 +1,4 @@
-rm -rf ~/.config/{btop,paru,fastfetch,gtk-3.0,gtk-4.0,kitty,sway,waybar,rofi,tmux,dunst,fontconfig,zsh,browser_stuff}
+#!/bin/sh
+# Takes the dotfiles out of $HOME again: removes only the links stow made, never real files.
+set -eu
+stow -d "$(cd "$(dirname "$0")" && pwd)" -t "$HOME" -D home
