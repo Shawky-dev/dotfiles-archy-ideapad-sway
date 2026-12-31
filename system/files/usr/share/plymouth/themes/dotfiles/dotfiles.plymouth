@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Dotfiles
+Description=The theme's background and a thin line that fills up
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/dotfiles
+ScriptFile=/usr/share/plymouth/themes/dotfiles/dotfiles.script

@@ -1,0 +1,20 @@
+Window.SetBackgroundTopColor(0.114, 0.125, 0.129);
+Window.SetBackgroundBottomColor(0.114, 0.125, 0.129);
+
+WIDTH = 240;
+line.image = Image("line.png");
+x = Window.GetX() + Window.GetWidth() / 2 - WIDTH / 2;
+y = Window.GetY() + Window.GetHeight() / 2;
+
+track = Sprite(Image("track.png").Scale(WIDTH, 2));
+track.SetPosition(x, y, 1);
+line.sprite = Sprite();
+line.sprite.SetPosition(x, y, 2);
+shown = 0;
+
+fun progress(duration, part) {
+    if (part > shown) shown = part;
+    width = Math.Int(WIDTH * shown);
+    if (width > 0) line.sprite.SetImage(line.image.Scale(width, 2));
+}
+Plymouth.SetBootProgressFunction(progress);

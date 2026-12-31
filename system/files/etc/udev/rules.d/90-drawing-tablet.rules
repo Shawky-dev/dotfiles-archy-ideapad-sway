@@ -1,0 +1,2 @@
+# Huion tablets (256c): start the user's tablet.service when one is plugged in
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="256c", TAG+="systemd", ENV{SYSTEMD_ALIAS}+="/dev/drawing_tablet", ENV{SYSTEMD_USER_WANTS}+="tablet.service"

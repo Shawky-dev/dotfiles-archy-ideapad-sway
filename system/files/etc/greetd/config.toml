@@ -1,0 +1,12 @@
+[terminal]
+vt = 1
+
+# At boot: straight into Sway, locked (see /usr/local/bin/sway-session)
+[initial_session]
+command = "/usr/local/bin/sway-session --locked"
+user = "@USER@"
+
+# After Sway ends, or when the lock screen can't start: a plain text login
+[default_session]
+command = "agreety --cmd /usr/local/bin/sway-session"
+user = "greeter"

@@ -1,0 +1,19 @@
+#!/usr/bin/zsh -l
+# Starts Sway for greetd. A login shell, so PATH and the rest of the environment are set.
+# --locked: at boot nobody has typed a password yet. Sway then ignores every key and click
+# until ~/scripts/system/session-start.sh has put the lock screen up.
+
+export XDG_CURRENT_DESKTOP=sway:wlroots:swayfx XDG_SESSION_DESKTOP=sway XDG_SESSION_TYPE=wayland
+
+# Both screens are on the AMD chip. Leaving the NVIDIA one out lets it sleep, and Sway
+# doesn't have to wait for its driver.
+for card in /sys/class/drm/card<->(N); do
+    [[ $(<$card/device/vendor) == 0x1002 ]] && export WLR_DRM_DEVICES=/dev/dri/${card:t}
+done
+
+boot=$XDG_RUNTIME_DIR/sway-boot
+rm -rf $boot
+if [[ $1 == --locked ]]; then
+    mkdir -p $boot && print 'input * events disabled' > $boot/input.conf || exit 1
+fi
+exec systemd-cat -t sway sway

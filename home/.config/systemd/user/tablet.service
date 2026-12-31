@@ -1,0 +1,12 @@
+# The drawing tablet's driver, only while the tablet is plugged in. Started by
+# /etc/udev/rules.d/90-drawing-tablet.rules, or at login by session-start.sh.
+[Unit]
+Description=Drawing tablet
+BindsTo=dev-drawing_tablet.device
+After=dev-drawing_tablet.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=systemctl --user start opentabletdriver.service
+ExecStop=systemctl --user stop opentabletdriver.service
