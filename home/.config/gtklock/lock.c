@@ -59,6 +59,7 @@ static char *song, *artist, *language, *battery;
 static int typed;
 static gint64 failed, touched; /* when the last wrong password and the last key were */
 static GList *screens;
+static struct Window *focused; /* the one gtklock types into */
 
 typedef struct {
   double x, y, sideways, down, size;
@@ -707,6 +708,20 @@ G_MODULE_EXPORT void on_activation(G_GNUC_UNUSED struct GtkLock *lock, G_GNUC_UN
   g_free(argv[0]);
 }
 
+/* Sway keeps the keyboard on one screen while gtklock moves its password box to the one the mouse
+ * is on, and then typing does nothing. So keys are passed on to the box. This is gtklock's
+ * pull request 164; once a release has it, this can go. */
+static gboolean on_key(GtkWidget *window, GdkEvent *event, G_GNUC_UNUSED gpointer data) {
+  if (!focused || focused->window == window)
+    return FALSE;
+  gtk_widget_event(focused->window, event);
+  return TRUE;
+}
+
+G_MODULE_EXPORT void on_focus_change(G_GNUC_UNUSED struct GtkLock *lock, struct Window *win, G_GNUC_UNUSED struct Window *old) {
+  focused = win;
+}
+
 G_MODULE_EXPORT void on_window_create(G_GNUC_UNUSED struct GtkLock *lock, struct Window *win) {
   Screen *s = g_new0(Screen, 1);
   s->win = win, s->level = look->water, s->flow = 1;
@@ -715,6 +730,8 @@ G_MODULE_EXPORT void on_window_create(G_GNUC_UNUSED struct GtkLock *lock, struct
   g_signal_connect(s->area, "button-press-event", G_CALLBACK(gtk_true), NULL);
   g_signal_connect(s->area, "draw", G_CALLBACK(on_draw), s);
   gtk_overlay_add_overlay(GTK_OVERLAY(win->overlay), s->area);
+  g_signal_connect(win->window, "key-press-event", G_CALLBACK(on_key), NULL);
+  g_signal_connect(win->window, "key-release-event", G_CALLBACK(on_key), NULL);
   g_signal_connect(win->input_field, "changed", G_CALLBACK(on_typed), NULL);
   g_signal_connect_after(win->input_field, "notify::sensitive", G_CALLBACK(repaint_all), NULL);
   g_signal_connect(win->error_label, "notify::label", G_CALLBACK(on_error_label), NULL);
@@ -726,6 +743,8 @@ G_MODULE_EXPORT void on_window_create(G_GNUC_UNUSED struct GtkLock *lock, struct
 }
 
 G_MODULE_EXPORT void on_window_destroy(G_GNUC_UNUSED struct GtkLock *lock, struct Window *win) {
+  if (focused == win)
+    focused = NULL;
   for (GList *l = screens; l; l = l->next) {
     Screen *s = l->data;
     if (s->win != win)

@@ -15,6 +15,7 @@ OnFailure=greetd.service
 
 [Service]
 User=@USER@
+WorkingDirectory=~
 PAMName=sway-boot
 TTYPath=/dev/tty1
 StandardInput=tty-fail
