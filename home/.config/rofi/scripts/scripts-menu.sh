@@ -22,15 +22,17 @@ extra_dirs=(
 	"rofi:$HOME/.config/rofi/scripts"
 )
 
-self="$(realpath "$0")"
+self="$0"
 
 # Executables in folder $1 as "label<TAB>$2<TAB>path", skipping binaries and this script
 list_scripts() {
+	local f magic
 	find -L "$1" -maxdepth 1 -type f -perm -u+x 2>/dev/null | sort |
 	while read -r f; do
-		[[ "$(realpath "$f")" == "$self" ]] && continue
-		head -c2 "$f" | grep -q '#!' || continue
-		printf '%-30s\t%s\t%s\n' "󰆍  $(basename "$f")" "$2" "$f"
+		# builtins only: this runs for every script each time the menu opens
+		[[ "$f" -ef "$self" ]] && continue
+		IFS= read -r -N 2 magic < "$f" && [[ $magic == '#!' ]] || continue
+		printf '%-30s\t%s\t%s\n' "󰆍  ${f##*/}" "$2" "$f"
 	done
 }
 

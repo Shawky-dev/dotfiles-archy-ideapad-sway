@@ -1,4 +1,4 @@
-# Lean one-line prompt, close to the old p10k setup.
+# Lean one-line prompt.
 "$schema" = 'https://starship.rs/config-schema.json'
 
 add_newline = false

@@ -57,8 +57,7 @@ run_cmd() {
 		elif [[ $1 == '--reboot' ]]; then
 			systemctl reboot
 		elif [[ $1 == '--suspend' ]]; then
-			mpc -q pause
-			amixer set Master mute
+			wpctl set-mute @DEFAULT_AUDIO_SINK@ 1
 			systemctl suspend
 		elif [[ $1 == '--logout' ]]; then
 			swaymsg exit

@@ -9,7 +9,7 @@
 ## Ctrl+s        overwrite the selected session with the current windows
 ## Shift+Delete  delete the selected session
 #
-## CLI: sessions.sh [save <name> | restore <name> | list | selftest]
+## CLI: sessions.py [save <name> | restore <name> | list | selftest]
 
 import json
 import os
@@ -20,8 +20,6 @@ import subprocess as sp
 import sys
 from html import escape
 from pathlib import Path
-
-import i3ipc
 
 THEME = os.path.expanduser('~/.config/rofi/themes/sessions.rasi')
 STORE = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share')) / 'i3-sessions'
@@ -88,6 +86,11 @@ def app(con):
 
 def same_app(name, con):
     return (name or '').lower() == (app(con) or '').lower()  # 'Code' under XWayland, 'code' natively
+
+
+def connect():
+    import i3ipc  # slow to load and the menu shows without it
+    return i3ipc.Connection()
 
 
 # ---------------------------------------------------------------- launch specs
@@ -201,7 +204,7 @@ def restore(sway, session):
                 sway.main_quit()
 
     if pending:
-        sway.on(i3ipc.Event.WINDOW_NEW, on_new)
+        sway.on('window::new', on_new)
         sway.main(timeout=TIMEOUT)
 
     if session['focused']:
@@ -276,7 +279,7 @@ def confirm(question):
     return ans == 'Yes'
 
 
-def menu(sway):
+def menu():
     names = sessions()
     name_w = max(map(len, names), default=0)
     dim = lambda s: f'<span alpha="50%">{escape(s)}</span>'
@@ -296,14 +299,14 @@ def menu(sway):
                        '-theme-str', 'listview {enabled: false;}')
         name = clean_name(name)
         if name and (name not in names or confirm(f'Overwrite "{name}"?')):
-            do_save(sway, name)
+            do_save(connect(), name)
         return
 
     name = names[i]
     if code == 0:
-        do_restore(sway, name)
+        do_restore(connect(), name)
     elif code == 10 and confirm(f'Overwrite "{name}"?'):
-        do_save(sway, name)
+        do_save(connect(), name)
     elif code == 11 and confirm(f'Delete "{name}"?'):
         session_path(name).unlink()
         notify(f'󰆴  Deleted {name}')
@@ -333,11 +336,10 @@ def main():
         return selftest()
     if args == ['list']:
         return print('\n'.join(f'{n}\t{summary(n)}' for n in sessions()))
-    sway = i3ipc.Connection()
     if not args:
-        menu(sway)
+        menu()
     elif args[0] in ('save', 'restore') and len(args) == 2:
-        (do_save if args[0] == 'save' else do_restore)(sway, clean_name(args[1]))
+        (do_save if args[0] == 'save' else do_restore)(connect(), clean_name(args[1]))
     else:
         sys.exit(f'usage: {Path(sys.argv[0]).name} [save <name> | restore <name> | list | selftest]')
 

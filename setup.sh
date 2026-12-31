@@ -24,6 +24,7 @@ PACMAN_PACKAGES=(
     jq
     gnome-keyring
     pipewire-pulse
+    wireplumber
     pavucontrol
     playerctl
     polkit-gnome
@@ -47,12 +48,19 @@ PACMAN_PACKAGES=(
     wl-mirror
     wayvnc
     openssl
+    openssh
     gtk-layer-shell
     gst-plugins-good
     gst-plugins-bad-libs
     python-numpy
     python-gobject
     python-cairo
+    python-websocket-client
+    json-glib
+    rust
+    greetd
+    plymouth
+    xdg-utils
     imagemagick
     libnotify
     pacman-contrib
@@ -61,6 +69,8 @@ PACMAN_PACKAGES=(
     rofi
     dunst
     kitty
+    tmux
+    btop
     dolphin
     kdegraphics-thumbnailers
     ffmpegthumbs
@@ -84,14 +94,12 @@ PACMAN_PACKAGES=(
     tesseract-data-eng
     ffmpeg
     zathura
+    zathura-pdf-mupdf
     vlc
     acpi
     acpi_call
     cpupower
-    tlp
-    tlp-rdw
-    mpc
-    mpd
+    power-profiles-daemon
     docker
     ttf-iosevka-nerd
     ttf-jetbrains-mono-nerd
@@ -102,11 +110,10 @@ PACMAN_PACKAGES=(
     breeze
     breeze-gtk
     breeze-icons
-    gnome-keyring
     libsecret
     seahorse
     python-i3ipc
-    librewolf
+    firefox
     stow
 )
 
@@ -114,8 +121,7 @@ REQUIRED_AUR_PACKAGES=(
     swayfx
     fzf-tab-git
     visual-studio-code-bin
-    blueberry
-    optimus-manager-git
+    opentabletdriver
 )
 
 OPTIONAL_AUR_PACKAGES=(
@@ -177,8 +183,7 @@ prepare_directories() {
     mkdir -p \
         "$HOME/Pictures/wallpapers" \
         "$HOME/Pictures/Screenshots" \
-        "$HOME/Pictures/OCR" \
-        "$HOME/.local/share/cheatsheets" \
+        "$HOME/Documents/cheatsheets" \
         "$HOME/.local/share/i3-sessions"
 
     xdg-user-dirs-update || true
@@ -205,21 +210,13 @@ download_wallpapers() {
 chmod_repo_scripts() {
     print_section "Making repo scripts executable..."
 
-    find "$ROOT_DIR" -type f \
-        \( -name "*.sh" -o -path "*/scripts/*" \) \
-        -exec chmod +x {} +
-}
-
-chmod_deployed_scripts() {
-    print_section "Making deployed scripts executable when present..."
-
-    if [ -d "$HOME/.config" ]; then
-        find "$HOME/.config" -type f -name "*.sh" -exec chmod +x {} + 2>/dev/null || true
-    fi
-
-    if [ -d "$HOME/scripts" ]; then
-        find "$HOME/scripts" -type f -exec chmod +x {} + 2>/dev/null || true
-    fi
+    # Only files that start with #!, so data and .lua files stay as they are
+    local file magic
+    while IFS= read -r -d '' file; do
+        if IFS= read -r -N 2 magic < "$file" && [ "$magic" = "#!" ]; then
+            chmod +x "$file"
+        fi
+    done < <(find "$ROOT_DIR" -type f \( -name "*.sh" -o -path "*/scripts/*" \) -print0)
 }
 
 disable_pc_speaker() {
@@ -278,49 +275,15 @@ link_firefox_profile() {
     grep -qsF "$pref" "$dir/user.js" || echo "$pref" >> "$dir/user.js"
 }
 
-link_librewolf_profile() {
-    # Firefox-style profiles have random folder names, so stow cannot reach them.
-    # Point the default profile's chrome/ and user.js at ~/.config/browser_stuff instead.
-    local base="$HOME/.config/librewolf/librewolf"
-    local ini="$base/profiles.ini"
-
-    if [ ! -f "$ini" ]; then
-        warn "No LibreWolf profile yet; start LibreWolf once, then rerun setup.sh to link the browser theme."
-        return
-    fi
-
-    local profile
-    profile="$(awk -F= '/^\[Install/{f=1} f && /^Default=/{print $2; exit}' "$ini")"
-    if [ -z "$profile" ]; then
-        profile="$(awk -F= '/^Path=/{print $2; exit}' "$ini")"
-    fi
-
-    local dir="$base/$profile"
-    if [ ! -d "$dir" ]; then
-        warn "LibreWolf profile $dir not found; skipping browser theme."
-        return
-    fi
-
-    print_section "Linking LibreWolf theme into $dir..."
-    if [ -e "$dir/chrome" ] && [ ! -L "$dir/chrome" ]; then
-        mv "$dir/chrome" "$dir/chrome.bak.$(date +%s)"
-    fi
-    ln -sfn "$HOME/.config/browser_stuff/chrome" "$dir/chrome"
-    ln -sf "$HOME/.config/browser_stuff/user.js" "$dir/user.js"
-
-    echo "Sidebery styles live in ~/.config/browser_stuff/sidebery-sidebar.css;"
-    echo "paste them into Sidebery settings > Styles editor > Sidebar."
-}
-
 set_default_browser() {
-    print_section "Setting LibreWolf as the default browser..."
-    xdg-settings set default-web-browser librewolf.desktop || true
+    print_section "Setting Firefox as the default browser..."
+    xdg-settings set default-web-browser firefox.desktop || true
 
     local mime
     for mime in text/html application/xhtml+xml \
         x-scheme-handler/http x-scheme-handler/https \
         x-scheme-handler/about x-scheme-handler/unknown; do
-        xdg-mime default librewolf.desktop "$mime"
+        xdg-mime default firefox.desktop "$mime"
     done
 }
 
@@ -350,12 +313,11 @@ print_summary() {
     echo -e "${NC}"
     echo "Installed packages used by the sway, waybar, rofi, zsh, and helper scripts."
     echo "Installed the main Nerd Fonts and Noto fonts referenced by the repo."
-    echo "Ensured script execute bits are set in both the repo and deployed config paths."
+    echo "Made the repo's scripts executable."
     echo
     echo "Next steps:"
     echo "1. Log out and back in so the shell, fonts, and desktop services fully refresh."
-    echo "2. Run 'p10k configure' if you want to regenerate your prompt."
-    echo "3. If LibreWolf had never been opened, open it once and rerun setup.sh to link the browser theme."
+    echo "2. If Firefox had never been opened, open it once and rerun setup.sh to link its colours."
     echo
     warn "Optional theme fonts such as feather/Grape Nuts are attempted from AUR and may be skipped if unavailable."
 }
@@ -368,13 +330,11 @@ install_aur_packages
 prepare_directories
 download_wallpapers
 chmod_repo_scripts
-chmod_deployed_scripts
 disable_pc_speaker
 stow_dotfiles
 set_default_theme
 set_file_manager
 link_firefox_profile
-link_librewolf_profile
 set_default_browser
 set_default_shell
 print_summary
