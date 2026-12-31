@@ -294,21 +294,25 @@ static gboolean reshow(gpointer data)
 {
     (void)data;
     card.reshow = 0;
-    set_monitor(focused_monitor());
+    if (!card.monitor)
+        set_monitor(focused_monitor());
     render();
     return G_SOURCE_REMOVE;
 }
 
-/* The monitor under the card was unplugged: keep the window and show it on another. */
-static gboolean on_closed(GtkWidget *window, GdkEvent *event, gpointer data)
+/* Unplugging a monitor kills what was on it: make the window again. */
+static void on_unplug(GdkDisplay *display, GdkMonitor *monitor, gpointer data)
 {
-    (void)event;
+    (void)display;
     (void)data;
+    if (card.monitor == monitor) {
+        set_monitor(NULL);
+        gtk_layer_set_monitor(GTK_WINDOW(card.window), NULL);
+    }
     card.dragging = FALSE;
-    gtk_widget_hide(window);
+    gtk_widget_hide(card.window);
     if (!card.reshow)
         card.reshow = g_timeout_add(500, reshow, NULL);
-    return TRUE;
 }
 
 void card_toggle(void)
@@ -424,7 +428,8 @@ void card_start(void)
     g_signal_connect(card.window, "button-press-event", G_CALLBACK(drag_start), NULL);
     g_signal_connect(card.window, "motion-notify-event", G_CALLBACK(drag_move), NULL);
     g_signal_connect(card.window, "button-release-event", G_CALLBACK(drag_end), NULL);
-    g_signal_connect(card.window, "delete-event", G_CALLBACK(on_closed), NULL);
+    g_signal_connect(card.window, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
+    g_signal_connect(gtk_widget_get_display(card.window), "monitor-removed", G_CALLBACK(on_unplug), NULL);
 
     card.box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 4);
     gtk_widget_set_name(card.box, "card");

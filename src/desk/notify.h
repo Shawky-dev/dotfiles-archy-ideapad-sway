@@ -86,7 +86,6 @@ void notify_schedule(Daemon *daemon); /* sleeps until a timer line next changes 
 
 /* list.c */
 void list_init(Daemon *daemon);
-void list_free(Daemon *daemon);
 void list_measure(Daemon *daemon, Row *row);
 void list_forget(Row *row);
 void list_layout(Daemon *daemon); /* lay the list out again and keep it moving */

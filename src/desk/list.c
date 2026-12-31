@@ -373,16 +373,17 @@ static gboolean reshow(gpointer data)
     return G_SOURCE_REMOVE;
 }
 
-/* The monitor under the list was unplugged: keep the window and show it on another. */
-static gboolean on_closed(GtkWidget *window, GdkEvent *event, gpointer data)
+/* Unplugging a monitor kills what was on it: make the window again. */
+static void on_unplug(GdkDisplay *display, GdkMonitor *monitor, gpointer data)
 {
-    (void)event;
+    (void)display;
     Daemon *d = data;
-    gtk_widget_hide(window);
+    if (gtk_layer_get_monitor(GTK_WINDOW(d->window)) == monitor)
+        gtk_layer_set_monitor(GTK_WINDOW(d->window), NULL);
+    gtk_widget_hide(d->window);
     d->hover = FALSE;
     if (!d->reshow)
         d->reshow = g_timeout_add(500, reshow, d);
-    return TRUE;
 }
 
 void list_init(Daemon *d)
@@ -406,12 +407,9 @@ void list_init(Daemon *d)
     g_signal_connect(d->area, "button-release-event", G_CALLBACK(on_click), d);
     g_signal_connect(d->area, "enter-notify-event", G_CALLBACK(on_enter), d);
     g_signal_connect(d->area, "leave-notify-event", G_CALLBACK(on_leave), d);
-    g_signal_connect(d->window, "delete-event", G_CALLBACK(on_closed), d);
+    g_signal_connect(d->window, "delete-event", G_CALLBACK(gtk_widget_hide_on_delete), NULL);
+    g_signal_connect(gtk_widget_get_display(d->window), "monitor-removed", G_CALLBACK(on_unplug), d);
     gtk_container_add(GTK_CONTAINER(d->window), d->area);
     gtk_widget_show(d->area);
 }
 
-void list_free(Daemon *d)
-{
-    gtk_widget_destroy(d->window);
-}
