@@ -17,7 +17,7 @@
 set -euo pipefail
 
 # ---- Configuration ----------------------------------------------------
-WIDGET_DIR="/home/shawky/scripts/obs/youtube-music-obs-widget"
+WIDGET_DIR="$(dirname "$(readlink -f "$0")")/youtube-music-obs-widget"
 PORT=8080
 PID_FILE="/tmp/ytm-widget-server.pid"
 LOG_FILE="/tmp/ytm-widget-server.log"
@@ -59,7 +59,7 @@ start_server() {
     fi
 
     cd "$WIDGET_DIR"
-    nohup python3 -m http.server "$PORT" > "$LOG_FILE" 2>&1 &
+    nohup python3 -m http.server --bind 127.0.0.1 "$PORT" > "$LOG_FILE" 2>&1 &
     local pid=$!
     echo "$pid" > "$PID_FILE"
 
