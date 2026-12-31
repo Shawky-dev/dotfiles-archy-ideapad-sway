@@ -212,6 +212,8 @@ def common_hue(pixels, weight):
 def new_theme(image, name=None):
     image = Path(image).expanduser().resolve()
     name = re.sub(r"[^a-z0-9]+", "-", (name or image.stem).lower()).strip("-")
+    if not name:
+        sys.exit("That file name has no Latin letters or digits: give the theme a name too")
     path = CONF / "themes" / f"{name}.toml"
     if path.exists():
         sys.exit(f"'{name}' already exists: {short(path)}")
