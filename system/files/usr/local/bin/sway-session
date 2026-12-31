@@ -12,8 +12,16 @@ for card in /sys/class/drm/card<->(N); do
 done
 
 boot=$XDG_RUNTIME_DIR/sway-boot
-rm -rf $boot
-if [[ $1 == --locked ]]; then
-    mkdir -p $boot && print 'input * events disabled' > $boot/input.conf || exit 1
-fi
-exec systemd-cat -t sway sway
+for try in {1..10}; do
+    rm -rf $boot
+    if [[ $1 == --locked ]]; then
+        mkdir -p $boot && print 'input * events disabled' > $boot/input.conf || exit 1
+    fi
+    started=$SECONDS
+    systemd-cat -t sway sway && exit
+    # Failing at once means it could not get the screens: the splash may still have them.
+    # Anything later is a session that ended, and that goes back to the login.
+    (( SECONDS - started < 2 )) || exit 1
+    sleep 0.3
+done
+exit 1

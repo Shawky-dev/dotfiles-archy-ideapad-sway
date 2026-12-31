@@ -50,6 +50,8 @@ apply() {
         mode=644; [[ -x $f ]] && mode=755
         install -D -m "$mode" "$f" "/${f#./}"
     done )
+    # An earlier version kept the splash up until Sway drew, which kept Sway from the screens
+    rm -f /etc/systemd/system/plymouth-quit.service.d/keep-picture.conf
     sed -i "s/@USER@/$user/" /etc/greetd/config.toml
     # Typing your password at the lock screen or the text login also unlocks the keyring
     keyring_line /etc/pam.d/gtklock auth
