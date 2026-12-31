@@ -157,7 +157,9 @@ static Row *row_new(guint32 id, const char *app, const char *icon, const char *t
     row->action_count = pairs;
     for (size_t i = 0; i < pairs; i++) {
         g_variant_get_child(actions, 2 * i, "s", &row->actions[i].key);
-        g_variant_get_child(actions, 2 * i + 1, "s", &row->actions[i].label);
+        const char *label;
+        g_variant_get_child(actions, 2 * i + 1, "&s", &label);
+        row->actions[i].label = clip(label);
     }
 
     row->tag = tag_hint(hints, "x-dunst-stack-tag");

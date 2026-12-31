@@ -14,6 +14,10 @@
 #define SLOT 60  /* width of "[ icon ]" */
 #define TEXT 90  /* where the text starts */
 #define MORE 30  /* height of "3 more" */
+/* A body with a giant font, or hundreds closing at once, would ask for a window
+ * too big to make, and GTK crashes on that. */
+#define ROW_MAX 600
+#define HEIGHT_MAX 4096
 
 /* A layout with the list's font; size 0 keeps 12. With a width, it wraps and ends in … */
 static PangoLayout *layout_new(Daemon *d, const char *markup, int width, int lines, int size)
@@ -93,8 +97,8 @@ void list_measure(Daemon *d, Row *row)
     }
     if (row->button_count)
         height += 4 + row->buttons[0].height;
-    row->height = MAX(60, height + 17);
-    row->top = (row->height - 1 - height) / 2;
+    row->height = CLAMP(height + 17, 60, ROW_MAX);
+    row->top = MAX((row->height - 1 - height) / 2, 8);
 }
 
 static void set_color(Daemon *d, cairo_t *cr, ColorName color)
@@ -247,7 +251,7 @@ static gboolean on_frame(GtkWidget *area, GdkFrameClock *clock, gpointer data)
     Daemon *d = data;
     notify_moved(d);
     gint64 now = g_get_monotonic_time();
-    gboolean moving = FALSE;
+    gboolean moving = FALSE, finished = FALSE;
     for (guint i = d->rows->len; i-- > 0;) {
         Row *row = g_ptr_array_index(d->rows, i);
         if (!row->moving)
@@ -258,6 +262,7 @@ static gboolean on_frame(GtkWidget *area, GdkFrameClock *clock, gpointer data)
         if (t >= 1) {
             row->open = row->to;
             row->moving = FALSE;
+            finished = TRUE;
             if (row->to == 0)
                 g_ptr_array_remove_index(d->rows, i);
         } else {
@@ -266,7 +271,8 @@ static gboolean on_frame(GtkWidget *area, GdkFrameClock *clock, gpointer data)
     }
     gtk_widget_queue_draw(area);
     if (moving) {
-        notify_schedule(d);
+        if (finished) /* its timer starts now */
+            notify_schedule(d);
         return G_SOURCE_CONTINUE;
     }
     d->tick = 0;
@@ -291,6 +297,7 @@ void list_layout(Daemon *d)
         height += rows[i]->height;
     }
     g_free(rows);
+    height = MIN(height, HEIGHT_MAX);
     gtk_widget_set_size_request(d->area, WIDTH, height);
     gtk_window_resize(GTK_WINDOW(d->window), WIDTH, height);
     if (n && !gtk_widget_get_visible(d->window))
