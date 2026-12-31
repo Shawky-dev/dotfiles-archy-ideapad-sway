@@ -3,7 +3,7 @@
 ## Rofi : Per-screen zoom (Sway output scale)
 #
 ## Usage: screen-scale.sh          open the menu
-##        screen-scale.sh apply    re-apply saved zoom levels (same as scripts/display/monitor-layout.py)
+##        screen-scale.sh apply    re-apply saved zoom levels (same as deskctl layout)
 
 theme="$HOME/.config/rofi/themes/menu.rasi"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/screen-scale"
@@ -28,7 +28,7 @@ zoom_of() {
 }
 
 apply() {
-	"$HOME/scripts/display/monitor-layout.py"
+	"$HOME/.local/bin/deskctl" layout
 }
 
 set_zoom() {

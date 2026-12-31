@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-## Rofi : Todo list editor (the card is ~/scripts/utils/todo-card.py)
+## Rofi : Todo list editor (the card is src/desk)
 ## Enter: check/uncheck · type + Enter: add · Shift+Del: delete · Alt+x: clear done · Alt+Up/Down: move
 
 theme="$HOME/.config/rofi/themes/todo.rasi"
@@ -9,7 +9,7 @@ mkdir -p "$(dirname "$FILE")"
 touch "$FILE"
 # Open on the focused monitor, and bring the card there too
 monitor=$(swaymsg -t get_workspaces | jq -r '.[] | select(.focused) | .output')
-"$HOME/scripts/utils/todo-card.py" --here &>/dev/null &
+"$HOME/.local/bin/desk" todo here &>/dev/null &
 
 # Key legend under the list, two columns: highlighted key, then what it does
 key() { printf '<span foreground="%s"><b>%-*s</b></span>%-*s' "$theme_text" "$1" "$2" "$3" "$4"; }

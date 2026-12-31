@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shows the volume or the brightness after a key changed it (see notifications.py)
+# Shows the volume or the brightness after a key changed it (see src/desk)
 # Usage: osd.sh volume|mic|brightness
 case $1 in
   volume|mic)

@@ -17,26 +17,27 @@ input type:keyboard {
 }
 
 ### Autostart
+# At boot, the lock screen comes first and the keyboard and mouse only work after it
+include $XDG_RUNTIME_DIR/sway-boot/*
+exec ~/scripts/system/session-start.sh
 exec gnome-keyring-daemon --start --components=secrets
 exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
-exec ~/scripts/utils/notifications.py
+exec ~/.local/bin/desk
 exec ~/scripts/system/battery-warning.sh
 exec playerctld daemon
 exec nm-applet
 exec blueman-applet
 exec easyeffects --hide-window --service-mode
-exec systemctl --user start opentabletdriver.service
 exec wl-paste --watch cliphist store
 exec ~/.config/waybar/plugins/start.sh
-exec ~/scripts/utils/todo-card.py
 # Dark mode: older GTK apps take it from gtk-3.0/settings.ini, but only with this theme
 exec_always gsettings set org.gnome.desktop.interface gtk-theme current-theme
 exec_always gsettings set org.gnome.desktop.interface icon-theme current-theme
 exec_always gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 # Saved screen layout and zoom (also after a reload)
-exec_always ~/scripts/display/monitor-layout.py
+exec_always ~/.local/bin/deskctl layout
 # ...and again whenever a screen is plugged in or removed
-exec ~/scripts/display/monitor-layout.py watch
+exec ~/.local/bin/deskctl layout watch
 # Lock after 10 minutes, screens off shortly after, and always lock before sleep
 exec swayidle -w \
     timeout 600 ~/scripts/system/lock.sh \
@@ -67,9 +68,9 @@ bindsym --to-code {
     $mod+Shift+a exec ~/.config/rofi/scripts/animations.py
     $mod+Shift+v exec ~/.config/rofi/scripts/clipboard.py
     $mod+Shift+h exec ~/.config/rofi/scripts/cheatsheet.sh
-    $mod+Shift+w exec ~/.config/rofi/scripts/sessions.sh
+    $mod+Shift+w exec ~/.config/rofi/scripts/sessions.py
     $mod+n exec ~/.config/rofi/scripts/todo.sh
-    $mod+Shift+n exec ~/scripts/utils/todo-card.py --toggle
+    $mod+Shift+n exec ~/.local/bin/desk todo toggle
     $mod+Shift+s exec ~/scripts/display/workspace-swap.sh
     $mod+Shift+p exec ~/scripts/utils/shipit.py
 }
@@ -141,6 +142,5 @@ include ~/.config/sway/fx.conf
 ### Window rules (app_id = Wayland apps, class = XWayland apps)
 for_window [app_id="(?i)zathura"] floating enable, resize set 1200 900, move position center
 for_window [app_id="(?i)pavucontrol"] floating enable, resize set 800 500, move position center
-for_window [app_id="(?i)blueberry"] floating enable, resize set 800 500, move position center
-for_window [class="(?i)blueberry"] floating enable, resize set 800 500, move position center
+for_window [app_id="(?i)blueman-manager"] floating enable, resize set 800 500, move position center
 for_window [app_id="^float$"] floating enable, resize set 1000 600, move position center

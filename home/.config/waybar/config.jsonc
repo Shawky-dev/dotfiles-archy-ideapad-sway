@@ -24,15 +24,15 @@
   "custom/open": { "format": "[", "tooltip": false },
   "custom/close": { "format": "]", "tooltip": false },
   // The song's own pair, gone when nothing plays
-  "custom/open#song": { "exec": "~/.config/waybar/scripts/media-button.sh open", "interval": "once", "signal": 8, "tooltip": false },
-  "custom/close#song": { "exec": "~/.config/waybar/scripts/media-button.sh close", "interval": "once", "signal": 8, "tooltip": false },
+  "custom/open#song": { "exec": "~/.local/bin/deskctl media-button open", "interval": "once", "signal": 8, "tooltip": false },
+  "custom/close#song": { "exec": "~/.local/bin/deskctl media-button close", "interval": "once", "signal": 8, "tooltip": false },
 
-  // Media (media.py sends signal 8 on every change)
-  "image#cover": { "exec": "~/.config/waybar/scripts/cover.sh", "size": 19, "signal": 8, "interval": 0 },
-  "custom/prev": { "exec": "~/.config/waybar/scripts/media-button.sh prev", "interval": "once", "signal": 8, "on-click": "playerctl previous", "tooltip": false },
-  "custom/play": { "exec": "~/.config/waybar/scripts/media-button.sh play", "interval": "once", "signal": 8, "on-click": "playerctl play-pause", "tooltip": false },
-  "custom/next": { "exec": "~/.config/waybar/scripts/media-button.sh next", "interval": "once", "signal": 8, "on-click": "playerctl next", "tooltip": false },
-  "custom/media": { "exec": "~/.config/waybar/scripts/media.py", "return-type": "json", "restart-interval": 5, "on-click": "playerctl play-pause", "on-scroll-up": "playerctl volume 0.05+", "on-scroll-down": "playerctl volume 0.05-" },
+  // Media (deskctl media sends signal 8 on every change)
+  "image#cover": { "exec": "~/.local/bin/deskctl cover", "size": 19, "signal": 8, "interval": 0 },
+  "custom/prev": { "exec": "~/.local/bin/deskctl media-button prev", "interval": "once", "signal": 8, "on-click": "playerctl previous", "tooltip": false },
+  "custom/play": { "exec": "~/.local/bin/deskctl media-button play", "interval": "once", "signal": 8, "on-click": "playerctl play-pause", "tooltip": false },
+  "custom/next": { "exec": "~/.local/bin/deskctl media-button next", "interval": "once", "signal": 8, "on-click": "playerctl next", "tooltip": false },
+  "custom/media": { "exec": "~/.local/bin/deskctl media", "return-type": "json", "restart-interval": 5, "on-click": "playerctl play-pause", "on-scroll-up": "playerctl volume 0.05+", "on-scroll-down": "playerctl volume 0.05-" },
 
   // System: left-click details, right-click btop
   "cpu": { "interval": 2, "format": "󰍛  {usage}%", "states": { "critical": 80 }, "on-click": "~/.config/waybar/scripts/sysinfo.sh", "on-click-right": "kitty --class float -o font_size=11 -e btop" },
@@ -46,13 +46,14 @@
   "custom/updates": { "exec": "~/.config/waybar/scripts/updates.sh", "interval": 3600, "on-click": "kitty --class float --hold -e paru" },
   "custom/github": { "exec": "n=$(gh api notifications --jq length 2>/dev/null); [ \"$n\" -gt 0 ] 2>/dev/null && echo \" $n\" || echo", "interval": 300, "on-click": "xdg-open https://github.com/notifications", "tooltip": false },
   "sway/language": { "format": "󰌌  {shortDescription}", "on-click": "swaymsg input type:keyboard xkb_switch_layout next" },
-  // notifications.py sends signal 9 when do not disturb changes
+  // desk sends signal 9 when do not disturb changes
   "custom/dnd": { "exec": ". ~/.local/state/theme/colors.sh; [ \"$(dunstctl is-paused)\" = true ] && echo \"<span color='$theme_accent'>󰂛</span>\" || echo 󰂚", "interval": "once", "signal": 9, "on-click": "dunstctl set-paused toggle", "tooltip": false },
   "idle_inhibitor": { "format": "{icon}", "format-icons": { "activated": "󰅶", "deactivated": "󰾪" }, "tooltip-format-activated": "Staying awake", "tooltip-format-deactivated": "Locks after 10 minutes" },
   "wireplumber": { "format": "{icon}  {volume}%", "format-muted": "󰖁 muted", "format-icons": ["󰕿", "󰖀", "󰕾"], "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", "on-click-right": "pavucontrol" },
-  "backlight": { "device": "amdgpu_bl1", "format": "{icon}  {percent}%", "format-icons": ["󰃞", "󰃟", "󰃠"], "on-scroll-up": "brightnessctl -q set 5%+", "on-scroll-down": "brightnessctl -q --min-value=1 set 5%-" },
+  // Changes show at once; the interval is only a slow second look (the default is every 2 seconds)
+  "backlight": { "device": "amdgpu_bl1", "interval": 60, "format": "{icon}  {percent}%", "format-icons": ["󰃞", "󰃟", "󰃠"], "on-scroll-up": "brightnessctl -q set 5%+", "on-scroll-down": "brightnessctl -q --min-value=1 set 5%-" },
   "battery": { "bat": "BAT1", "adapter": "ACAD", "states": { "critical": 15 }, "format": "{icon}  {capacity}%", "format-charging": "󰂄  {capacity}%", "format-icons": ["󰂎", "󰁺", "󰁼", "󰁾", "󰂁"], "on-click": "~/.config/rofi/scripts/power-modes.sh" },
-  "bluetooth": { "format": "󰂯", "format-disabled": "󰂲", "format-off": "󰂲", "tooltip-format-connected": "{device_enumerate}", "tooltip-format-enumerate-connected": "{device_alias}", "on-click": "blueberry" },
+  "bluetooth": { "format": "󰂯", "format-disabled": "󰂲", "format-off": "󰂲", "tooltip-format-connected": "{device_enumerate}", "tooltip-format-enumerate-connected": "{device_alias}", "on-click": "blueman-manager" },
   "network": { "interval": 5, "format-wifi": "󰖩  {essid}", "format-ethernet": "󰈀", "format-disconnected": "󰖪", "max-length": 14, "tooltip-format": "{essid} {ipaddr}" },
   "tray": { "icon-size": 16, "spacing": 4 }
 }
