@@ -8,6 +8,7 @@ Apps made with libadwaita don't use themes; they get templates/libadwaita.css.
 import colorsys
 import re
 import subprocess as sp
+from pathlib import Path
 
 SOURCES = {
     "gtk-3.0": ("/usr/lib/libgtk-3.so", "/org/gtk/libgtk/theme/Adwaita/", "gtk-contained-dark.css"),
@@ -92,3 +93,41 @@ def themes(theme):
         if got.returncode == 0 and got.stdout:
             found[name] = recolour(got.stdout, theme, folder)
     return found
+
+
+# Folder pictures: Adwaita's own, with the blues swapped for a lighter accent that also shows on a
+# selected row. Dolphin's folders take the accent by themselves.
+FOLDERS = Path("/usr/share/icons/Adwaita/scalable/places")
+BLUES = {  # blue: (colour, mixed with, how much)
+    "#438de6": ("accent", "text", 0.1), "#62a0ea": ("accent", "text", 0.2),
+    "#a4caee": ("accent", "text", 0.5), "#afd4ff": ("accent", "text", 0.7), "#c0d5ea": ("accent", "text", 0.7),
+}
+ICON_INDEX = """[Icon Theme]
+Name=current-theme
+Comment=Adwaita with folders in the theme's colours
+Inherits=Adwaita,hicolor
+Directories=scalable/places
+
+[scalable/places]
+Context=Places
+Size=128
+MinSize=8
+MaxSize=512
+Type=Scalable
+"""
+
+
+def icons(theme):
+    """{path: text} of an icon theme that only replaces the blue pictures."""
+    def mix(first, second, part):
+        pairs = zip(bytes.fromhex(theme[first][1:]), bytes.fromhex(theme[second][1:]))
+        return "#" + "".join(f"{round(a + (b - a) * part):02x}" for a, b in pairs)
+
+    files = {"index.theme": ICON_INDEX}
+    for path in FOLDERS.glob("*.svg"):
+        svg = path.read_text()
+        if "#a4caee" in svg:
+            for blue, recipe in BLUES.items():
+                svg = svg.replace(blue, mix(*recipe))
+            files[f"scalable/places/{path.name}"] = svg
+    return files

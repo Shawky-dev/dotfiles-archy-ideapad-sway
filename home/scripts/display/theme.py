@@ -30,6 +30,7 @@ LINKS = {
     "btop.theme": HOME / ".config/btop/themes/current.theme",
     "kde.colors": HOME / ".local/share/color-schemes/current-theme.colors",
     "gtk": HOME / ".local/share/themes/current-theme",
+    "icons": HOME / ".local/share/icons/current-theme",
 }
 FALLBACK = {
     "danger_background": "background", "panel": "surface", "faint": "muted", "base": "background",
@@ -124,11 +125,14 @@ def set_theme(name):
         tmp = STATE / f".{filename}.new"
         tmp.write_text(text)
         tmp.replace(STATE / filename)
-    for version, css in gtk_theme.themes(theme).items():
-        folder = STATE / "gtk" / version
-        folder.mkdir(parents=True, exist_ok=True)
-        (folder / ".gtk.css.new").write_text(css)
-        (folder / ".gtk.css.new").replace(folder / "gtk.css")
+    made = {f"gtk/{version}/gtk.css": css for version, css in gtk_theme.themes(theme).items()}
+    made |= {f"icons/{path}": text for path, text in gtk_theme.icons(theme).items()}
+    for filename, text in made.items():
+        path = STATE / filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f".{path.name}.new")
+        tmp.write_text(text)
+        tmp.replace(path)
     CURRENT.write_text(name + "\n")
     for source, link in LINKS.items():
         link.parent.mkdir(parents=True, exist_ok=True)
@@ -147,6 +151,7 @@ def set_theme(name):
     quiet("dunstctl", "reload")
     for gtk in ("Adwaita", "current-theme"):  # GTK apps only read a theme again when its name changes
         quiet("gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", gtk)
+        quiet("gsettings", "set", "org.gnome.desktop.interface", "icon-theme", gtk)
     print(f"Theme: {name}")
 
 
