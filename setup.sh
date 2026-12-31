@@ -284,49 +284,15 @@ link_firefox_profile() {
     grep -qsF "$pref" "$dir/user.js" || echo "$pref" >> "$dir/user.js"
 }
 
-link_librewolf_profile() {
-    # Firefox-style profiles have random folder names, so stow cannot reach them.
-    # Point the default profile's chrome/ and user.js at ~/.config/browser_stuff instead.
-    local base="$HOME/.config/librewolf/librewolf"
-    local ini="$base/profiles.ini"
-
-    if [ ! -f "$ini" ]; then
-        warn "No LibreWolf profile yet; start LibreWolf once, then rerun setup.sh to link the browser theme."
-        return
-    fi
-
-    local profile
-    profile="$(awk -F= '/^\[Install/{f=1} f && /^Default=/{print $2; exit}' "$ini")"
-    if [ -z "$profile" ]; then
-        profile="$(awk -F= '/^Path=/{print $2; exit}' "$ini")"
-    fi
-
-    local dir="$base/$profile"
-    if [ ! -d "$dir" ]; then
-        warn "LibreWolf profile $dir not found; skipping browser theme."
-        return
-    fi
-
-    print_section "Linking LibreWolf theme into $dir..."
-    if [ -e "$dir/chrome" ] && [ ! -L "$dir/chrome" ]; then
-        mv "$dir/chrome" "$dir/chrome.bak.$(date +%s)"
-    fi
-    ln -sfn "$HOME/.config/browser_stuff/chrome" "$dir/chrome"
-    ln -sf "$HOME/.config/browser_stuff/user.js" "$dir/user.js"
-
-    echo "Sidebery styles live in ~/.config/browser_stuff/sidebery-sidebar.css;"
-    echo "paste them into Sidebery settings > Styles editor > Sidebar."
-}
-
 set_default_browser() {
-    print_section "Setting LibreWolf as the default browser..."
-    xdg-settings set default-web-browser librewolf.desktop || true
+    print_section "Setting Firefox as the default browser..."
+    xdg-settings set default-web-browser firefox.desktop || true
 
     local mime
     for mime in text/html application/xhtml+xml \
         x-scheme-handler/http x-scheme-handler/https \
         x-scheme-handler/about x-scheme-handler/unknown; do
-        xdg-mime default librewolf.desktop "$mime"
+        xdg-mime default firefox.desktop "$mime"
     done
 }
 
@@ -360,8 +326,7 @@ print_summary() {
     echo
     echo "Next steps:"
     echo "1. Log out and back in so the shell, fonts, and desktop services fully refresh."
-    echo "2. Run 'p10k configure' if you want to regenerate your prompt."
-    echo "3. If LibreWolf had never been opened, open it once and rerun setup.sh to link the browser theme."
+    echo "2. If Firefox had never been opened, open it once and rerun setup.sh to link its colours."
     echo
     warn "Optional theme fonts such as feather/Grape Nuts are attempted from AUR and may be skipped if unavailable."
 }
@@ -380,7 +345,6 @@ stow_dotfiles
 set_default_theme
 set_file_manager
 link_firefox_profile
-link_librewolf_profile
 set_default_browser
 set_default_shell
 print_summary
