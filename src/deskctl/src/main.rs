@@ -1,8 +1,10 @@
 //! deskctl: the small jobs behind waybar, the lock screen and the screens' layout, in one program.
 
 mod cover;
+mod layout;
 mod media;
 mod mpris;
+mod sway;
 mod text;
 mod util;
 
@@ -23,6 +25,9 @@ fn main() {
             cover::print();
             Ok(())
         }
+        ["layout"] => layout::apply(None),
+        ["layout", "watch"] => layout::watch(),
+        ["layout", side] => layout::apply(Some(side)),
         _ => Err(USAGE.into()),
     };
     if let Err(why) = done {
