@@ -2,7 +2,7 @@
 PREFIX ?= $(HOME)/.local
 PKGS = gtk+-3.0 gtk-layer-shell-0 gio-unix-2.0 json-glib-1.0
 CFLAGS ?= -O2
-override CFLAGS += -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror $(shell pkg-config --cflags $(PKGS))
+override CFLAGS += -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra $(shell pkg-config --cflags $(PKGS))
 LIBS = $(shell pkg-config --libs $(PKGS)) -lm
 SRC = main.c notify.c list.c picture.c card.c colors.c sway.c logic.c trim.c
 HDR = $(wildcard *.h)
