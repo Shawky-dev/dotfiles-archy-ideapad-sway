@@ -21,7 +21,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, Gio, GLib, Gtk, GtkLayerShell  # noqa: E402
+from gi.repository import Gdk, Gio, GLib, Gtk, GtkLayerShell, Pango  # noqa: E402
 
 
 FILE = Path.home() / "notes" / "todo.md"
@@ -37,14 +37,20 @@ COLORS = Path(GLib.get_user_state_dir()) / "theme" / "gtk.css"
 CSS = """
 #card {
     background-color: alpha(@background, 0.85);
-    border: 2px solid @accent;
+    border: 1px solid @accent;
     border-radius: 2px;
-    padding: 12px 14px;
+    padding: 8px 12px 12px;
 }
-label { font-family: "Iosevka Nerd Font Mono"; font-size: 12pt; color: @text; }
-#title { font-weight: bold; font-size: 13pt; }
-#count { color: @soft; }
-.done { color: @soft; text-decoration-line: line-through; }
+label { font-family: "Iosevka Nerd Font"; font-size: 12pt; color: @text; }
+#title, #count { color: @bright; font-weight: bold; }
+.bracket { color: @soft; font-size: 14.5pt; }
+.box { color: @soft; }
+.done { color: @faint; }
+.text.done { text-decoration-line: line-through; }
+progressbar { margin: 4px 0 8px; }
+progressbar trough, progressbar progress { min-height: 2px; min-width: 0; border: none; border-radius: 0; box-shadow: none; }
+progressbar trough { background: @surface; }
+progressbar progress { background: @accent; }
 """
 
 
@@ -81,6 +87,23 @@ def load_offset():
         return int(d["right"]), int(d["top"])
     except Exception:
         return MARGIN_RIGHT, MARGIN_TOP
+
+
+def label(text, *classes, **props):
+    widget = Gtk.Label(label=text, **props)
+    for name in classes:
+        widget.get_style_context().add_class(name)
+    return widget
+
+
+def bracketed(text, name):
+    """[ text ], like the groups in the bar."""
+    box = Gtk.Box(spacing=7)
+    middle = label(text)
+    middle.set_name(name)
+    for part in (label("[", "bracket"), middle, label("]", "bracket")):
+        box.pack_start(part, False, False, 0)
+    return box
 
 
 class Card(Gtk.Window):
@@ -151,25 +174,22 @@ class Card(Gtk.Window):
         for child in self.box.get_children():
             child.destroy()
         tasks = read_tasks()
-        open_count = sum(1 for done, _ in tasks if not done)
+        finished = sum(done for done, _ in tasks)
 
-        header = Gtk.Box(spacing=8)
-        title = Gtk.Label(label="󰄵  TODO", xalign=0)
-        title.set_name("title")
-        count = Gtk.Label(label=f"{open_count} left", xalign=1)
-        count.set_name("count")
-        header.pack_start(title, True, True, 0)
-        header.pack_end(count, False, False, 0)
+        header = Gtk.Box()
+        header.pack_start(bracketed("Todo", "title"), False, False, 0)
+        header.pack_end(bracketed(f"{finished}/{len(tasks)}", "count"), False, False, 0)
         self.box.pack_start(header, False, False, 0)
-        self.box.pack_start(Gtk.Separator(), False, False, 4)
+        # A thin line that fills up as tasks get done
+        self.box.pack_start(Gtk.ProgressBar(fraction=finished / max(len(tasks), 1)), False, False, 0)
 
         for done, text in tasks:
-            label = Gtk.Label(label=("☑  " if done else "☐  ") + text, xalign=0)
-            label.set_line_wrap(True)
-            label.set_max_width_chars(30)
-            if done:
-                label.get_style_context().add_class("done")
-            self.box.pack_start(label, False, False, 0)
+            state = ["done"] if done else []
+            row = Gtk.Box(spacing=10)
+            row.pack_start(label("󰄲" if done else "󰄱", "box", *state, yalign=0), False, False, 0)
+            row.pack_start(label(text, "text", *state, xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                                 max_width_chars=30), True, True, 0)
+            self.box.pack_start(row, False, False, 0)
 
         if tasks and not self.hidden:
             self.show_all()

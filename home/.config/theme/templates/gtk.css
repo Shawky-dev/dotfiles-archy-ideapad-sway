@@ -2,6 +2,7 @@
 @define-color background {{background}};
 @define-color surface {{surface}};
 @define-color muted {{muted}};
+@define-color faint {{faint}};
 @define-color soft {{soft}};
 @define-color text {{text}};
 @define-color bright {{bright}};
