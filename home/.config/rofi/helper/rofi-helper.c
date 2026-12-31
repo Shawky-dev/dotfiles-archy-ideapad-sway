@@ -1,4 +1,4 @@
-/* Two things rofi can't do by itself on Wayland. Built and loaded by rofi.sh.
+/* Three things rofi can't do by itself. Built and loaded by rofi.sh.
  *
  * 1. Icons and pictures are ready when the window opens. Rofi loads them in background
  *    threads and redraws about 90 ms later, which looks like a flash. This waits for
@@ -7,12 +7,15 @@
  *    and the window resizes smoothly while typing. The numbers come from
  *    ~/.local/state/rofi-animation, which scripts/animations.py writes.
  *    $ROFI_ANIMATE limits it to the parts it names: "open", "close", "move" (0: none).
+ * 3. Pins in the app launcher: Alt+P (rofi's custom key 1, set in scripts/launcher.sh) moves
+ *    the highlighted app to the top or back. The names are saved in ~/.config/rofi/pins.
  */
 #define _GNU_SOURCE
 #include <cairo.h>
 #include <dlfcn.h>
 #include <glib.h>
 #include <math.h>
+#include <rofi/mode-private.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -284,7 +287,162 @@ static gboolean check_preview(G_GNUC_UNUSED gpointer data) {
   return G_SOURCE_CONTINUE;
 }
 
+/* ---- Pins ---- */
+
+/* Rofi's own app list (drun) with its rows in another order: the pinned apps first */
+static Mode *apps, drun; /* rofi's list, and its functions as they were */
+static GPtrArray *pins;  /* names, in order */
+static unsigned int *rows, row_count, pinned_count; /* row on screen -> drun's own row */
+
+static char *pins_path(void) {
+  return g_build_filename(g_get_home_dir(), ".config/rofi/pins", NULL);
+}
+
+static int find_pin(const char *name) {
+  for (guint i = 0; name && i < pins->len; i++)
+    if (!strcmp(pins->pdata[i], name))
+      return i;
+  return -1;
+}
+
+static void read_pins(void) {
+  char *path = pins_path(), *text = NULL;
+  pins = g_ptr_array_new_with_free_func(g_free);
+  if (g_file_get_contents(path, &text, NULL, NULL)) {
+    char **lines = g_strsplit(text, "\n", -1);
+    for (char **line = lines; *line; line++)
+      if (*g_strstrip(*line) && find_pin(*line) < 0)
+        g_ptr_array_add(pins, g_strdup(*line));
+    g_strfreev(lines);
+  }
+  g_free(text);
+  g_free(path);
+}
+
+static void save_pins(void) {
+  GString *text = g_string_new(NULL);
+  for (guint i = 0; i < pins->len; i++)
+    g_string_append_printf(text, "%s\n", (char *)pins->pdata[i]);
+  char *path = pins_path();
+  g_file_set_contents(path, text->str, text->len, NULL);
+  g_free(path);
+  g_string_free(text, TRUE);
+}
+
+static void order_rows(const Mode *mode) {
+  g_clear_pointer(&rows, g_free);
+  row_count = pinned_count = 0;
+  int state = 0;
+  drun._get_display_value(mode, 0, &state, NULL, FALSE);
+  if (!state) /* drun is asking for a file to open (Ctrl+L), these are not apps */
+    return;
+  unsigned int count = drun._get_num_entries(mode), n = 0;
+  int *pin = g_new(int, count);
+  rows = g_new(unsigned int, count);
+  for (unsigned int i = 0; i < count; i++) {
+    char *name = drun._get_completion(mode, i);
+    pin[i] = find_pin(name);
+    g_free(name);
+  }
+  for (int p = 0; p < (int)pins->len; p++)
+    for (unsigned int i = 0; i < count; i++)
+      if (pin[i] == p)
+        rows[n++] = i;
+  pinned_count = n;
+  for (unsigned int i = 0; i < count; i++)
+    if (pin[i] < 0)
+      rows[n++] = i;
+  row_count = count;
+  g_free(pin);
+}
+
+static unsigned int drun_row(unsigned int line) {
+  return line < row_count ? rows[line] : line;
+}
+
+/* Keep the same app highlighted once rofi has redone the list */
+static gboolean follow(gpointer line) {
+  ROFI(void *, rofi_view_get_active, void);
+  ROFI(void, rofi_view_set_selected_line, void *, unsigned int);
+  void *view = rofi_view_get_active ? rofi_view_get_active() : NULL;
+  if (view && rofi_view_set_selected_line) {
+    rofi_view_set_selected_line(view, GPOINTER_TO_UINT(line));
+    redraw();
+  }
+  return G_SOURCE_REMOVE;
+}
+
+static int apps_init(Mode *mode) {
+  int ok = drun._init(mode);
+  if (!pins)
+    read_pins();
+  order_rows(mode);
+  return ok;
+}
+
+static ModeMode apps_result(Mode *mode, int action, char **input, unsigned int line) {
+  if ((action & MENU_CUSTOM_COMMAND) && !(action & MENU_LOWER_MASK)) {
+    if (line >= row_count)
+      return RELOAD_DIALOG;
+    unsigned int app = rows[line];
+    char *name = drun._get_completion(mode, app);
+    int pin = find_pin(name);
+    if (pin >= 0)
+      g_ptr_array_remove_index(pins, pin);
+    else
+      g_ptr_array_add(pins, g_strdup(name));
+    g_free(name);
+    save_pins();
+    order_rows(mode);
+    for (unsigned int i = 0; i < row_count; i++)
+      if (rows[i] == app)
+        g_idle_add_full(G_PRIORITY_HIGH, follow, GUINT_TO_POINTER(i), NULL);
+    return RELOAD_DIALOG;
+  }
+  ModeMode next = drun._result(mode, action, input, drun_row(line));
+  if (next != MODE_EXIT)
+    order_rows(mode);
+  return next;
+}
+
+static int apps_match(const Mode *mode, rofi_int_matcher **words, unsigned int line) {
+  return drun._token_match(mode, words, drun_row(line));
+}
+
+static char *apps_text(const Mode *mode, unsigned int line, int *state, GList **attributes, int get_text) {
+  char *text = drun._get_display_value(mode, drun_row(line), state, attributes, get_text);
+  if (!text || line >= pinned_count)
+    return text;
+  char *marked = g_strconcat(text, " <span alpha='50%'>󰐃</span>", NULL);
+  g_free(text);
+  return marked;
+}
+
+static cairo_surface_t *apps_icon(const Mode *mode, unsigned int line, unsigned int size) {
+  return drun._get_icon(mode, drun_row(line), size);
+}
+
+static char *apps_completion(const Mode *mode, unsigned int line) {
+  return drun._get_completion(mode, drun_row(line));
+}
+
+static void add_pins(void) {
+  apps = dlsym(RTLD_DEFAULT, "drun_mode");
+  /* Leave it alone if a newer rofi has changed the struct */
+  if (!apps || !apps->name || strcmp(apps->name, "drun") || strcmp(apps->cfg_name_key, "display-drun") ||
+      apps->type != MODE_TYPE_SWITCHER)
+    return;
+  drun = *apps;
+  apps->_init = apps_init;
+  apps->_result = apps_result;
+  apps->_token_match = apps_match;
+  apps->_get_display_value = apps_text;
+  apps->_get_icon = apps_icon;
+  apps->_get_completion = apps_completion;
+}
+
 __attribute__((constructor)) static void init(void) {
+  add_pins();
   unsetenv("LD_PRELOAD"); /* apps started from rofi must not inherit this */
   char *path = g_build_filename(g_get_home_dir(), ".local/state/rofi-animation", NULL), *text = NULL;
   g_file_get_contents(path, &text, NULL, NULL);
