@@ -2,6 +2,7 @@
 
 mod cover;
 mod layout;
+mod lockinfo;
 mod media;
 mod mpris;
 mod sway;
@@ -28,6 +29,7 @@ fn main() {
         ["layout"] => layout::apply(None),
         ["layout", "watch"] => layout::watch(),
         ["layout", side] => layout::apply(Some(side)),
+        ["lock-info"] => lockinfo::run(parent),
         _ => Err(USAGE.into()),
     };
     if let Err(why) = done {
