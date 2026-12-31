@@ -250,6 +250,34 @@ set_file_manager() {
     kwriteconfig6 --file kdeglobals --group Icons --key Theme breeze-dark
 }
 
+link_firefox_profile() {
+    # Profiles have random folder names, so stow cannot reach them. The styles are made by theme.py.
+    local base="$HOME/.config/mozilla/firefox" profile dir state="$HOME/.local/state/theme"
+    [ -f "$base/profiles.ini" ] || base="$HOME/.mozilla/firefox"
+    if [ ! -f "$base/profiles.ini" ]; then
+        warn "No Firefox profile yet; start Firefox once, then rerun setup.sh to link its colours."
+        return
+    fi
+    profile="$(awk -F= '/^\[Install/{f=1} f && /^Default=/{print $2; exit}' "$base/profiles.ini")"
+    dir="$base/$profile"
+    if [ -z "$profile" ] || [ ! -d "$dir" ]; then
+        warn "Firefox's default profile not found; skipping its colours."
+        return
+    fi
+
+    print_section "Linking the Firefox colours into $dir..."
+    if [ -e "$dir/chrome" ] && [ ! -L "$dir/chrome/userChrome.css" ]; then
+        mv "$dir/chrome" "$dir/chrome.bak.$(date +%s)"
+    fi
+    mkdir -p "$dir/chrome"
+    ln -sf "$state/firefox-colors.css" "$dir/chrome/colors.css"
+    ln -sf "$state/firefox-chrome.css" "$dir/chrome/userChrome.css"
+    ln -sf "$state/firefox-content.css" "$dir/chrome/userContent.css"
+    # Firefox ignores the chrome folder without this
+    local pref='user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);'
+    grep -qsF "$pref" "$dir/user.js" || echo "$pref" >> "$dir/user.js"
+}
+
 link_librewolf_profile() {
     # Firefox-style profiles have random folder names, so stow cannot reach them.
     # Point the default profile's chrome/ and user.js at ~/.config/browser_stuff instead.
@@ -345,6 +373,7 @@ disable_pc_speaker
 stow_dotfiles
 set_default_theme
 set_file_manager
+link_firefox_profile
 link_librewolf_profile
 set_default_browser
 set_default_shell

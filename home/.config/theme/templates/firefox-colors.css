@@ -1,0 +1,56 @@
+/* Firefox: the colours and corners shared by its window (firefox-chrome.css) and its own pages
+ * (firefox-content.css). setup.sh links the three into the profile; Firefox reads them when it starts.
+ * The names are Firefox's design tokens. */
+:root, :host(.anonymous-content-host) {
+  color-scheme: dark !important;
+  --color-accent-primary: {{accent}} !important;
+  --color-accent-primary-hover: color-mix(in srgb, {{accent}} 82%, {{bright}}) !important;
+  --color-accent-primary-active: color-mix(in srgb, {{accent}} 70%, {{bright}}) !important;
+  --color-accent-primary-selected: {{accent}} !important;
+  --focus-outline-color: {{accent}} !important;
+  --background-color-canvas: {{background}} !important;
+  --background-color-box: {{base}} !important;
+  --background-color-box-info: {{panel}} !important;
+  --background-color-list-item-hover: {{surface}} !important;
+  --card-background-color: {{base}} !important;
+  --text-color: {{text}} !important;
+  --text-color-deemphasized: {{soft}} !important;
+  --text-color-accent-primary-selected: {{bright}} !important;
+  --icon-color: {{text}} !important;
+  --icon-color-information: {{info}} !important;
+  --icon-color-success: {{good}} !important;
+  --icon-color-warning: {{warning}} !important;
+  --icon-color-critical: {{danger}} !important;
+  --link-color: {{info}} !important;
+  --link-color-hover: {{aqua}} !important;
+  --link-color-active: {{aqua}} !important;
+  --link-color-visited: {{purple}} !important;
+  --border-color: {{surface}} !important;
+  --border-color-deemphasized: {{surface}} !important;
+  --border-color-interactive: {{muted}} !important;
+  --border-color-interactive-hover: {{soft}} !important;
+  --border-color-interactive-active: {{soft}} !important;
+  --button-background-color: {{panel}} !important;
+  --button-background-color-hover: {{surface}} !important;
+  --button-background-color-active: {{muted}} !important;
+  --button-text-color: {{text}} !important;
+  --button-text-color-hover: {{bright}} !important;
+  --button-text-color-active: {{bright}} !important;
+  --button-text-color-primary: {{bright}} !important;
+  --button-text-color-primary-hover: {{bright}} !important;
+  --button-text-color-primary-active: {{bright}} !important;
+  --button-background-color-destructive: {{red_dim}} !important;
+  --button-background-color-destructive-hover: {{danger}} !important;
+  --button-text-color-destructive: {{bright}} !important;
+  --button-text-color-destructive-hover: {{background}} !important;
+  --button-background-color-ghost: transparent !important;
+
+  /* At most 2px corners, like the windows, menus and bar */
+  --border-radius-xsmall: 2px !important;
+  --border-radius-small: 2px !important;
+  --border-radius-medium: 2px !important;
+  --border-radius-large: 2px !important;
+  --border-radius-xlarge: 2px !important;
+  --border-radius-circle: 2px !important;
+  --button-border-radius: 2px !important;
+}

@@ -1,0 +1,15 @@
+/* Firefox's own pages: new tab, settings, add-ons. Websites are left alone. */
+@import url("colors.css");
+
+@-moz-document url-prefix("about:"), url-prefix("chrome:") {
+  :root {
+    --newtab-background-color: {{background}} !important;
+    --newtab-background-color-secondary: {{base}} !important;
+    --newtab-background-card: {{base}} !important;
+    --newtab-text-primary-color: {{text}} !important;
+    --newtab-text-secondary-color: {{soft}} !important;
+    --content-search-handoff-ui-border-radius: 2px !important;
+    --newtab-primary-action-background: {{accent}} !important;
+  }
+  ::selection { background-color: {{accent}} !important; color: {{bright}} !important; }
+}

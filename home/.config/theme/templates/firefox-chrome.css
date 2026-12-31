@@ -1,0 +1,70 @@
+/* Firefox's window: tabs, address bar, menus. Only colours and corners, nothing is hidden or moved. */
+@import url("colors.css");
+
+:root {
+  --toolbox-background-color: {{background}} !important;
+  --toolbox-background-color-inactive: {{background}} !important;
+  --toolbox-text-color: {{text}} !important;
+  --toolbox-text-color-inactive: {{soft}} !important;
+  --toolbar-background-color: {{background}} !important;
+  --toolbar-text-color: {{text}} !important;
+  --toolbar-color: {{text}} !important;
+  --toolbarbutton-icon-fill: {{text}} !important;
+  --toolbarbutton-background-color-hover: {{surface}} !important;
+  --toolbarbutton-background-color-active: {{muted}} !important;
+  --toolbar-field-background-color: {{base}} !important;
+  --toolbar-field-text-color: {{text}} !important;
+  --toolbar-field-border-color: {{surface}} !important;
+  --toolbar-field-background-color-focus: {{base}} !important;
+  --toolbar-field-text-color-focus: {{bright}} !important;
+  --toolbar-field-border-color-focus: {{accent}} !important;
+  --urlbar-box-background-color: {{surface}} !important;
+  --urlbar-box-text-color: {{text}} !important;
+  --urlbarview-background-color: {{base}} !important;
+  --urlbarview-text-color: {{text}} !important;
+  --urlbarview-background-color-hover: {{surface}} !important;
+  --urlbarview-background-color-selected: {{accent}} !important;
+  --urlbarview-text-color-selected: {{bright}} !important;
+  --urlbarview-separator-color: {{surface}} !important;
+  --panel-background-color: {{base}} !important;
+  --panel-text-color: {{text}} !important;
+  --panel-border-color: {{muted}} !important;
+  --panel-separator-color: {{surface}} !important;
+  --sidebar-background-color: {{background}} !important;
+  --sidebar-text-color: {{text}} !important;
+  --sidebar-border-color: {{surface}} !important;
+  --chrome-content-separator-color: {{surface}} !important;
+  --tabpanel-background-color: {{background}} !important;
+  --tab-background-color-hover: {{surface}} !important;
+  --tab-background-color-selected: {{accent}} !important;
+  --tab-selected-background-color: {{accent}} !important;
+  --tab-selected-color: {{bright}} !important;
+  --tab-text-color-selected: {{bright}} !important;
+
+  --panel-border-radius: 2px !important;
+  --panel-menuitem-border-radius: 2px !important;
+  --tab-border-radius: 2px !important;
+  --toolbarbutton-border-radius: 2px !important;
+  --urlbar-border-radius: 2px !important;
+  --urlbar-inner-border-radius: 2px !important;
+  --urlbarview-border-radius: 2px !important;
+  --urlbarview-row-border-radius: 2px !important;
+  --urlbarview-icon-border-radius: 2px !important;
+}
+
+/* The current tab, like the current workspace in the bar */
+.tabbrowser-tab[selected] .tab-background {
+  background: {{accent}} !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.tabbrowser-tab[selected] .tab-content { color: {{bright}} !important; }
+
+/* Firefox's notices under the address bar */
+notification-message {
+  --info-bar-background-color: {{base}} !important;
+  --info-bar-text-color: {{text}} !important;
+  --message-bar-background-color: {{base}} !important;
+}
+
+::selection { background-color: {{accent}} !important; color: {{bright}} !important; }
