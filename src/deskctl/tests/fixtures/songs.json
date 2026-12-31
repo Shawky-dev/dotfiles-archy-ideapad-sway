@@ -1,0 +1,437 @@
+{
+"dim": "#a89984",
+"songs": [
+{
+"player": "playerctld",
+"status": "Playing",
+"artist": "AdeleVEVO",
+"title": "Adele - Hello (Official Music Video)",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Hello<span color=\\\"#a89984\\\"> · Adele</span>\", \"tooltip\": \"Adele - Hello (Official Music Video)\\nAdeleVEVO\", \"class\": \"playing\"}"
+},
+{
+"player": "mpv",
+"status": "Paused",
+"artist": "Scorpions",
+"title": "Scorpions - Still Loving You (Official Video) - YouTube",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Still Loving You<span color=\\\"#a89984\\\"> · Scorpions</span>\", \"tooltip\": \"Scorpions - Still Loving You (Official Video) - YouTube\\nScorpions\", \"class\": \"paused\"}"
+},
+{
+"player": "vlc",
+"status": "Playing",
+"artist": "Scorpions",
+"title": "Still Loving You",
+"url": "https://open.spotify.com/track/abc",
+"line": "{\"text\": \"󰓇  Still Loving You<span color=\\\"#a89984\\\"> · Scorpions</span>\", \"tooltip\": \"Still Loving You\\nScorpions\", \"class\": \"playing\"}"
+},
+{
+"player": "spotify",
+"status": "Stopped",
+"artist": "Queen",
+"title": "Bohemian Rhapsody - Remastered 2011",
+"url": "https://open.spotify.com/track/abc",
+"line": "{\"text\": \"\"}"
+},
+{
+"player": "firefox",
+"status": "Playing",
+"artist": "Queen - Topic",
+"title": "Queen – Bohemian Rhapsody (Remastered)",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Bohemian Rhapsody<span color=\\\"#a89984\\\"> · Queen</span>\", \"tooltip\": \"Queen – Bohemian Rhapsody (Remastered)\\nQueen - Topic\", \"class\": \"playing\"}"
+},
+{
+"player": "playerctld",
+"status": "Paused",
+"artist": "Daft Punk",
+"title": "Daft Punk — Get Lucky [Official Audio] | Random Access Memories",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Get Lucky<span color=\\\"#a89984\\\"> · Daft Punk</span>\", \"tooltip\": \"Daft Punk — Get Lucky [Official Audio] | Random Access Memories\\nDaft Punk\", \"class\": \"paused\"}"
+},
+{
+"player": "mpv",
+"status": "Playing",
+"artist": "The Weeknd",
+"title": "Blinding Lights (Lyrics)",
+"url": "",
+"line": "{\"text\": \"  Blinding Lights<span color=\\\"#a89984\\\"> · The Weeknd</span>\", \"tooltip\": \"Blinding Lights (Lyrics)\\nThe Weeknd\", \"class\": \"playing\"}"
+},
+{
+"player": "vlc",
+"status": "Paused",
+"artist": "Someone",
+"title": "Song Title 4K HD",
+"url": "",
+"line": "{\"text\": \"󰕼  Song Title<span color=\\\"#a89984\\\"> · Someone</span>\", \"tooltip\": \"Song Title 4K HD\\nSomeone\", \"class\": \"paused\"}"
+},
+{
+"player": "spotify",
+"status": "Playing",
+"artist": "",
+"title": "Song Title [4K] 1080p",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Song Title\", \"tooltip\": \"Song Title [4K] 1080p\", \"class\": \"playing\"}"
+},
+{
+"player": "firefox",
+"status": "Paused",
+"artist": "Kavinsky",
+"title": "Nightcall (Visualiser)",
+"url": "https://open.spotify.com/track/abc",
+"line": "{\"text\": \"󰓇  Nightcall<span color=\\\"#a89984\\\"> · Kavinsky</span>\", \"tooltip\": \"Nightcall (Visualiser)\\nKavinsky\", \"class\": \"paused\"}"
+},
+{
+"player": "playerctld",
+"status": "Playing",
+"artist": "Kavinsky",
+"title": "Nightcall (M/V) [HQ]",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Nightcall<span color=\\\"#a89984\\\"> · Kavinsky</span>\", \"tooltip\": \"Nightcall (M/V) [HQ]\\nKavinsky\", \"class\": \"playing\"}"
+},
+{
+"player": "mpv",
+"status": "Stopped",
+"artist": "Band",
+"title": "Intro (Explicit) (feat. Someone)",
+"url": "",
+"line": "{\"text\": \"\"}"
+},
+{
+"player": "vlc",
+"status": "Playing",
+"artist": "Band",
+"title": "Intro (feat. Someone)",
+"url": "",
+"line": "{\"text\": \"󰕼  Intro (feat. Someone)<span color=\\\"#a89984\\\"> · Band</span>\", \"tooltip\": \"Intro (feat. Someone)\\nBand\", \"class\": \"playing\"}"
+},
+{
+"player": "spotify",
+"status": "Paused",
+"artist": "Radiohead",
+"title": "Videotape (Videotape)",
+"url": "",
+"line": "{\"text\": \"󰓇  Videotape (Videotape)<span color=\\\"#a89984\\\"> · Radiohead</span>\", \"tooltip\": \"Videotape (Videotape)\\nRadiohead\", \"class\": \"paused\"}"
+},
+{
+"player": "firefox",
+"status": "Playing",
+"artist": "",
+"title": "Musical (Musicals) (audiophile) (hdx) (x4k)",
+"url": "",
+"line": "{\"text\": \"󰝚  Musical (Musicals) (audioph…\", \"tooltip\": \"Musical (Musicals) (audiophile) (hdx) (x4k)\", \"class\": \"playing\"}"
+},
+{
+"player": "playerctld",
+"status": "Paused",
+"artist": "YOASOBI",
+"title": "Lyric (Lyric) Clip【Official MV】",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Lyric Clip<span color=\\\"#a89984\\\"> · YOASOBI</span>\", \"tooltip\": \"Lyric (Lyric) Clip【Official MV】\\nYOASOBI\", \"class\": \"paused\"}"
+},
+{
+"player": "mpv",
+"status": "Playing",
+"artist": "A",
+"title": "Mismatch (Official Video] tail",
+"url": "",
+"line": "{\"text\": \"  Mismatch tail\", \"tooltip\": \"Mismatch (Official Video] tail\\nA\", \"class\": \"playing\"}"
+},
+{
+"player": "vlc",
+"status": "Paused",
+"artist": "A",
+"title": "Nested ([x] Official)",
+"url": "",
+"line": "{\"text\": \"󰕼  Nested ([x] Official)\", \"tooltip\": \"Nested ([x] Official)\\nA\", \"class\": \"paused\"}"
+},
+{
+"player": "spotify",
+"status": "Playing",
+"artist": "A",
+"title": "(Official Video)",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  (Official Video)\", \"tooltip\": \"(Official Video)\\nA\", \"class\": \"playing\"}"
+},
+{
+"player": "firefox",
+"status": "Stopped",
+"artist": "",
+"title": "- - -",
+"url": "",
+"line": "{\"text\": \"\"}"
+},
+{
+"player": "playerctld",
+"status": "Playing",
+"artist": "",
+"title": "A - B",
+"url": "",
+"line": "{\"text\": \"󰝚  B<span color=\\\"#a89984\\\"> · A</span>\", \"tooltip\": \"A - B\", \"class\": \"playing\"}"
+},
+{
+"player": "mpv",
+"status": "Paused",
+"artist": "C",
+"title": "A - B",
+"url": "https://open.spotify.com/track/abc",
+"line": "{\"text\": \"󰓇  A - B<span color=\\\"#a89984\\\"> · C</span>\", \"tooltip\": \"A - B\\nC\", \"class\": \"paused\"}"
+},
+{
+"player": "vlc",
+"status": "Playing",
+"artist": "C",
+"title": "A - B",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  B<span color=\\\"#a89984\\\"> · A</span>\", \"tooltip\": \"A - B\\nC\", \"class\": \"playing\"}"
+},
+{
+"player": "spotify",
+"status": "Paused",
+"artist": "Adele",
+"title": "Hello - Adele",
+"url": "https://open.spotify.com/track/abc",
+"line": "{\"text\": \"󰓇  Hello - Adele\", \"tooltip\": \"Hello - Adele\\nAdele\", \"class\": \"paused\"}"
+},
+{
+"player": "firefox",
+"status": "Playing",
+"artist": "Artist",
+"title": "Artist - Song - Part 2",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  Song - Part 2<span color=\\\"#a89984\\\"> · Artist</span>\", \"tooltip\": \"Artist - Song - Part 2\\nArtist\", \"class\": \"playing\"}"
+},
+{
+"player": "playerctld",
+"status": "Paused",
+"artist": "x",
+"title": "Trailing dash - ",
+"url": "",
+"line": "{\"text\": \"󰝚  Trailing dash<span color=\\\"#a89984\\\"> · x</span>\", \"tooltip\": \"Trailing dash - \\nx\", \"class\": \"paused\"}"
+},
+{
+"player": "mpv",
+"status": "Playing",
+"artist": "Ated",
+"title": "Hyphen-ated Word",
+"url": "",
+"line": "{\"text\": \"  Hyphen-ated Word\", \"tooltip\": \"Hyphen-ated Word\\nAted\", \"class\": \"playing\"}"
+},
+{
+"player": "vlc",
+"status": "Stopped",
+"artist": "Channel Name",
+"title": "Title | Channel Name",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"\"}"
+},
+{
+"player": "spotify",
+"status": "Playing",
+"artist": "",
+"title": "Title - YouTube Music",
+"url": "",
+"line": "{\"text\": \"󰓇  Title\", \"tooltip\": \"Title - YouTube Music\", \"class\": \"playing\"}"
+},
+{
+"player": "firefox",
+"status": "Paused",
+"artist": "An extremely long artist name too",
+"title": "A very long title that certainly will not fit inside the bar at all",
+"url": "",
+"line": "{\"text\": \"󰝚  A very long title that cert…<span color=\\\"#a89984\\\"> · An extremely long…</span>\", \"tooltip\": \"A very long title that certainly will not fit inside the bar at all\\nAn extremely long artist name too\", \"class\": \"paused\"}"
+},
+{
+"player": "playerctld",
+"status": "Playing",
+"artist": "Exactly eighteen c",
+"title": "Exactly twenty eight letters",
+"url": "",
+"line": "{\"text\": \"󰝚  Exactly twenty eight letters<span color=\\\"#a89984\\\"> · Exactly eighteen c</span>\", \"tooltip\": \"Exactly twenty eight letters\\nExactly eighteen c\", \"class\": \"playing\"}"
+},
+{
+"player": "mpv",
+"status": "Paused",
+"artist": "Spaces  everywhere  here",
+"title": "Ends with spaces where cut    off here",
+"url": "",
+"line": "{\"text\": \"  Ends with spaces where cut…<span color=\\\"#a89984\\\"> · Spaces  everywher…</span>\", \"tooltip\": \"Ends with spaces where cut    off here\\nSpaces  everywhere  here\", \"class\": \"paused\"}"
+},
+{
+"player": "vlc",
+"status": "Playing",
+"artist": "R&B <3",
+"title": "Tom & Jerry <theme> \"quoted\" 'single'",
+"url": "",
+"line": "{\"text\": \"󰕼  Tom &amp; Jerry &lt;theme&gt; &quot;quoted…<span color=\\\"#a89984\\\"> · R&amp;B &lt;3</span>\", \"tooltip\": \"Tom &amp; Jerry &lt;theme&gt; &quot;quoted&quot; &#x27;single&#x27;\\nR&amp;B &lt;3\", \"class\": \"playing\"}"
+},
+{
+"player": "spotify",
+"status": "Paused",
+"artist": "weiss οδοσ",
+"title": "Weiß ΟΔΟΣ - Straße",
+"url": "",
+"line": "{\"text\": \"󰓇  Straße<span color=\\\"#a89984\\\"> · Weiß ΟΔΟΣ</span>\", \"tooltip\": \"Weiß ΟΔΟΣ - Straße\\nweiss οδοσ\", \"class\": \"paused\"}"
+},
+{
+"player": "firefox",
+"status": "Playing",
+"artist": "Amr Diab",
+"title": "عمرو دياب - تملي معاك (فيديو كليب)",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  تملي معاك<span color=\\\"#a89984\\\"> · عمرو دياب</span>\", \"tooltip\": \"عمرو دياب - تملي معاك (فيديو كليب)\\nAmr Diab\", \"class\": \"playing\"}"
+},
+{
+"player": "playerctld",
+"status": "Stopped",
+"artist": "عمرو دياب",
+"title": "تملي معاك - عمرو دياب",
+"url": "https://open.spotify.com/track/abc",
+"line": "{\"text\": \"\"}"
+},
+{
+"player": "mpv",
+"status": "Playing",
+"artist": "روتانا",
+"title": "أم كلثوم - إنت عمري | حفلة كاملة",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  إنت عمري<span color=\\\"#a89984\\\"> · أم كلثوم</span>\", \"tooltip\": \"أم كلثوم - إنت عمري | حفلة كاملة\\nروتانا\", \"class\": \"playing\"}"
+},
+{
+"player": "vlc",
+"status": "Paused",
+"artist": "فيروز - Topic",
+"title": "فيروز – نسم علينا الهوى [كلمات]",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  نسم علينا الهوى<span color=\\\"#a89984\\\"> · فيروز</span>\", \"tooltip\": \"فيروز – نسم علينا الهوى [كلمات]\\nفيروز - Topic\", \"class\": \"paused\"}"
+},
+{
+"player": "spotify",
+"status": "Playing",
+"artist": "Mohamed Mounir",
+"title": "محمد منير - علي صوتك (حصريًا) 2020",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  علي صوتك 2020<span color=\\\"#a89984\\\"> · محمد منير</span>\", \"tooltip\": \"محمد منير - علي صوتك (حصريًا) 2020\\nMohamed Mounir\", \"class\": \"playing\"}"
+},
+{
+"player": "firefox",
+"status": "Paused",
+"artist": "",
+"title": "شيرين - على بالي (حصريا)",
+"url": "",
+"line": "{\"text\": \"󰝚  على بالي<span color=\\\"#a89984\\\"> · شيرين</span>\", \"tooltip\": \"شيرين - على بالي (حصريا)\", \"class\": \"paused\"}"
+},
+{
+"player": "playerctld",
+"status": "Playing",
+"artist": "Kadim",
+"title": "كاظم الساهر — زيديني عشقا (أوديو) - YouTube",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  زيديني عشقا<span color=\\\"#a89984\\\"> · كاظم الساهر</span>\", \"tooltip\": \"كاظم الساهر — زيديني عشقا (أوديو) - YouTube\\nKadim\", \"class\": \"playing\"}"
+},
+{
+"player": "mpv",
+"status": "Paused",
+"artist": "فنان",
+"title": "أغنية (اوديو)",
+"url": "",
+"line": "{\"text\": \"  أغنية<span color=\\\"#a89984\\\"> · فنان</span>\", \"tooltip\": \"أغنية (اوديو)\\nفنان\", \"class\": \"paused\"}"
+},
+{
+"player": "vlc",
+"status": "Playing",
+"artist": "فنان",
+"title": "أغنية (بالكلمات)",
+"url": "",
+"line": "{\"text\": \"󰕼  أغنية<span color=\\\"#a89984\\\"> · فنان</span>\", \"tooltip\": \"أغنية (بالكلمات)\\nفنان\", \"class\": \"playing\"}"
+},
+{
+"player": "spotify",
+"status": "Stopped",
+"artist": "فنان",
+"title": "أغنية (الكلمات)",
+"url": "",
+"line": "{\"text\": \"\"}"
+},
+{
+"player": "firefox",
+"status": "Playing",
+"artist": "فنان",
+"title": "أغنية (كلماتُ)",
+"url": "",
+"line": "{\"text\": \"󰝚  أغنية<span color=\\\"#a89984\\\"> · فنان</span>\", \"tooltip\": \"أغنية (كلماتُ)\\nفنان\", \"class\": \"playing\"}"
+},
+{
+"player": "playerctld",
+"status": "Paused",
+"artist": "فنان",
+"title": "أغنية (كليبات)",
+"url": "",
+"line": "{\"text\": \"󰝚  أغنية (كليبات)<span color=\\\"#a89984\\\"> · فنان</span>\", \"tooltip\": \"أغنية (كليبات)\\nفنان\", \"class\": \"paused\"}"
+},
+{
+"player": "mpv",
+"status": "Playing",
+"artist": "محمد",
+"title": "مُحَمَّد - أُغْنِيَة طَوِيلَة جِدًّا لَا تَتَّسِعُ فِي الشَّرِيطِ أَبَدًا",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  أُغْنِيَة طَوِيلَة جِدًّا ل…<span color=\\\"#a89984\\\"> · مُحَمَّد</span>\", \"tooltip\": \"مُحَمَّد - أُغْنِيَة طَوِيلَة جِدًّا لَا تَتَّسِعُ فِي الشَّرِيطِ أَبَدًا\\nمحمد\", \"class\": \"playing\"}"
+},
+{
+"player": "vlc",
+"status": "Paused",
+"artist": "مشاري العفاسي",
+"title": "سورة الكهف - القارئ مشاري العفاسي",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  القارئ مشاري العفاسي<span color=\\\"#a89984\\\"> · سورة الكهف</span>\", \"tooltip\": \"سورة الكهف - القارئ مشاري العفاسي\\nمشاري العفاسي\", \"class\": \"paused\"}"
+},
+{
+"player": "spotify",
+"status": "Playing",
+"artist": "عبدالحليم",
+"title": "عبد الحليم حافظ - أهواك | Abdel Halim - Ahwak",
+"url": "https://www.youtube.com/watch?v=abc",
+"line": "{\"text\": \"󰗃  أهواك<span color=\\\"#a89984\\\"> · عبد الحليم حافظ</span>\", \"tooltip\": \"عبد الحليم حافظ - أهواك | Abdel Halim - Ahwak\\nعبدالحليم\", \"class\": \"playing\"}"
+},
+{
+"player": "firefox",
+"status": "Paused",
+"artist": "",
+"title": "١٢٣ (فيديو)",
+"url": "",
+"line": "{\"text\": \"󰝚  ١٢٣\", \"tooltip\": \"١٢٣ (فيديو)\", \"class\": \"paused\"}"
+},
+{
+"player": "playerctld",
+"status": "Playing",
+"artist": "streamer",
+"title": "Stream title",
+"url": "https://www.twitch.tv/x",
+"line": "{\"text\": \"󰕃  Stream title<span color=\\\"#a89984\\\"> · streamer</span>\", \"tooltip\": \"Stream title\\nstreamer\", \"class\": \"playing\"}"
+},
+{
+"player": "mpv",
+"status": "Stopped",
+"artist": "",
+"title": "Film.mkv",
+"url": "file:///tmp/Film.mkv",
+"line": "{\"text\": \"\"}"
+},
+{
+"player": "vlc",
+"status": "Playing",
+"artist": "",
+"title": "Anything",
+"url": "https://youtu.be/x",
+"line": "{\"text\": \"󰗃  Anything\", \"tooltip\": \"Anything\", \"class\": \"playing\"}"
+},
+{
+"player": "spotify",
+"status": "Paused",
+"artist": "Nobody",
+"title": "",
+"url": "",
+"line": "{\"text\": \"\"}"
+}
+]
+}
