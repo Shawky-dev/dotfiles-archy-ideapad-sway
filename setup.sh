@@ -59,6 +59,7 @@ PACMAN_PACKAGES=(
     json-glib
     rust
     greetd
+    greetd-agreety
     plymouth
     xdg-utils
     imagemagick
@@ -226,6 +227,12 @@ disable_pc_speaker() {
     sudo rmmod pcspkr 2>/dev/null || true
 }
 
+build_programs() {
+    # desk (notifications, to-do card) and deskctl (song, screens, lock screen info)
+    print_section "Building the desktop's own programs..."
+    make -C "$ROOT_DIR" install
+}
+
 stow_dotfiles() {
     print_section "Stowing dotfiles into \$HOME..."
     stow -d "$ROOT_DIR" -t "$HOME" home
@@ -317,7 +324,8 @@ print_summary() {
     echo
     echo "Next steps:"
     echo "1. Log out and back in so the shell, fonts, and desktop services fully refresh."
-    echo "2. If Firefox had never been opened, open it once and rerun setup.sh to link its colours."
+    echo "2. Run 'sudo $ROOT_DIR/system/boot-setup.sh' for the boot splash and to start Sway without a login screen."
+    echo "3. If Firefox had never been opened, open it once and rerun setup.sh to link its colours."
     echo
     warn "Optional theme fonts such as feather/Grape Nuts are attempted from AUR and may be skipped if unavailable."
 }
@@ -331,6 +339,7 @@ prepare_directories
 download_wallpapers
 chmod_repo_scripts
 disable_pc_speaker
+build_programs
 stow_dotfiles
 set_default_theme
 set_file_manager
