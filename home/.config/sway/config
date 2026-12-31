@@ -17,19 +17,22 @@ input type:keyboard {
 }
 
 ### Autostart
-# At boot, the lock screen comes first and the keyboard and mouse only work after it
+# At boot the lock screen comes first: the desktop loads behind it, and what may need the
+# keyring waits for your password. After that (or without the lock) $locked and $unlocked do nothing.
 include $XDG_RUNTIME_DIR/sway-boot/*
+set $locked ~/scripts/system/when.sh locked
+set $unlocked ~/scripts/system/when.sh unlocked
 exec ~/scripts/system/session-start.sh
 exec gnome-keyring-daemon --start --components=secrets
-exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
-exec ~/.local/bin/desk
+exec $unlocked /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+exec $locked ~/.local/bin/desk
 exec ~/scripts/system/battery-warning.sh
 exec playerctld daemon
-exec nm-applet
-exec blueman-applet
-exec easyeffects --hide-window --service-mode
+exec $unlocked nm-applet
+exec $unlocked blueman-applet
+exec $unlocked easyeffects --hide-window --service-mode
 exec wl-paste --watch cliphist store
-exec ~/.config/waybar/plugins/start.sh
+exec $locked ~/.config/waybar/plugins/start.sh
 # Dark mode: older GTK apps take it from gtk-3.0/settings.ini, but only with this theme
 exec_always gsettings set org.gnome.desktop.interface gtk-theme current-theme
 exec_always gsettings set org.gnome.desktop.interface icon-theme current-theme

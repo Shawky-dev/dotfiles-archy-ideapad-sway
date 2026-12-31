@@ -4,13 +4,23 @@
 # ends, which leaves a text login instead of an open desktop.
 boot="$XDG_RUNTIME_DIR/sway-boot"
 if [[ -d $boot ]]; then
-    ~/scripts/system/lock.sh
+    exec 9<"$boot" && flock 9 # held until you unlock; when.sh waits for it
+    ~/scripts/system/lock.sh 9<&-
     if ! pgrep -x -u "$UID" 'gtklock|swaylock' >/dev/null; then
+        touch "$XDG_RUNTIME_DIR/splash-failed"
         swaymsg exit
         exit 1
     fi
-    rm -rf "$boot"
+    touch "$XDG_RUNTIME_DIR/splash-covered"
     swaymsg -q 'input * events enabled'
+    sleep 0.5 # it counts as locked a moment before it has drawn
+    rm -f "$boot/hold.conf"
+    while pgrep -x -u "$UID" 'gtklock|swaylock' >/dev/null; do
+        pidwait -x -u "$UID" 'gtklock|swaylock'
+    done
+    pkill -u "$UID" -f 'swaybg .*/cover.png'
+    rm -rf "$boot"
+    exec 9<&-
 fi
 
 # The tablet's driver needs Sway, so one that was plugged in before is started here

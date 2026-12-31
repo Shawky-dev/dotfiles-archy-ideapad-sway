@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Hands the screens from the boot splash to Sway without a black gap. The order is GDM's
+# (daemon/gdm-manager.c).
+#   let-go   by sway-boot.service, right before Sway: the splash stops drawing and frees the
+#            screens, and its last picture stays on them
+#   quit     by plymouth-quit.service: ends the splash once the lock screen is up. If that
+#            doesn't happen the splash ends normally, which shows the text console.
+# sway-session and session-start.sh report by creating splash-covered or splash-failed.
+plymouth --ping 2>/dev/null || exit 0
+
+case $1 in
+    let-go) timeout 5 plymouth deactivate ;;
+    quit)
+        for _ in {1..300}; do
+            if compgen -G '/run/user/*/splash-covered' >/dev/null; then
+                timeout 5 plymouth quit --retain-splash
+                exit
+            fi
+            compgen -G '/run/user/*/splash-failed' >/dev/null && break
+            sleep 0.05
+        done
+        echo "Nothing covered the splash, ending it"
+        timeout 5 plymouth quit
+        ;;
+esac
+exit 0

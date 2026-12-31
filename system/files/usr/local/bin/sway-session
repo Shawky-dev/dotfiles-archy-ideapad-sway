@@ -1,7 +1,9 @@
 #!/usr/bin/zsh -l
-# Starts Sway for greetd. A login shell, so PATH and the rest of the environment are set.
-# --locked: at boot nobody has typed a password yet. Sway then ignores every key and click
-# until ~/scripts/system/session-start.sh has put the lock screen up.
+# Starts Sway, for sway-boot.service and greetd. A login shell, so PATH and the rest of the environment are set.
+# --locked: at boot nobody has typed a password yet. The folder sway-boot marks that: Sway
+# ignores every key and click and shows the splash's picture instead of the wallpaper until
+# ~/scripts/system/session-start.sh has put the lock screen up. That deletes the folder when you
+# unlock.
 
 export XDG_CURRENT_DESKTOP=sway:wlroots:swayfx XDG_SESSION_DESKTOP=sway XDG_SESSION_TYPE=wayland
 
@@ -12,16 +14,20 @@ for card in /sys/class/drm/card<->(N); do
 done
 
 boot=$XDG_RUNTIME_DIR/sway-boot
+cover=/usr/share/plymouth/themes/dotfiles/cover.png
+fail() { touch $XDG_RUNTIME_DIR/splash-failed; exit 1 }
 for try in {1..10}; do
     rm -rf $boot
     if [[ $1 == --locked ]]; then
-        mkdir -p $boot && print 'input * events disabled' > $boot/input.conf || exit 1
+        mkdir -p $boot && print -l 'input * events disabled' \
+            "swaybg_command $HOME/scripts/system/wallpaper.sh" \
+            "exec swaybg -m center -c '#1d2021' -i $cover" > $boot/hold.conf || fail
     fi
     started=$SECONDS
     systemd-cat -t sway sway && exit
     # Failing at once means it could not get the screens: the splash may still have them.
     # Anything later is a session that ended, and that goes back to the login.
-    (( SECONDS - started < 2 )) || exit 1
+    (( SECONDS - started < 2 )) || fail
     sleep 0.3
 done
-exit 1
+fail

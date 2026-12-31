@@ -1,0 +1,31 @@
+# Starts Sway at boot, behind its lock screen, on the console the splash is on. This is Cage's
+# unit (github.com/cage-kiosk/cage/wiki) with two changes: it takes over from the splash instead
+# of waiting for it to end, and it leaves the console's mode alone (TTYReset), because switching
+# to text mode puts the text console on the screens for a moment. greetd does that at every start.
+[Unit]
+Description=Sway, locked, at boot
+After=systemd-user-sessions.service plymouth-start.service dbus.socket systemd-logind.service
+Wants=dbus.socket systemd-logind.service
+Before=graphical.target
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+# When the session ends, or never started: a text login
+OnSuccess=greetd.service
+OnFailure=greetd.service
+
+[Service]
+User=@USER@
+PAMName=sway-boot
+TTYPath=/dev/tty1
+StandardInput=tty-fail
+UtmpIdentifier=tty1
+UtmpMode=user
+KeyringMode=shared
+IgnoreSIGPIPE=no
+ExecStartPre=+-/usr/local/bin/splash-handover let-go
+# PAM hands out CAP_WAKE_ALARM here, and the sandbox that GTK loads pictures in refuses to run with it
+ExecStart=setpriv --ambient-caps=-all --inh-caps=-all /usr/local/bin/sway-session --locked
+
+[Install]
+WantedBy=graphical.target
+Alias=display-manager.service

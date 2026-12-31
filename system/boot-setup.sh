@@ -19,7 +19,8 @@ need() { "$@" || { echo "Stopped: '$*' failed." >&2; exit 1; }; }
 changed=(/etc/pam.d/gtklock /etc/pam.d/swaylock /etc/pam.d/greetd /etc/mkinitcpio.d/linux.preset
     /etc/greetd/config.toml /etc/plymouth/plymouthd.conf)
 own=(/etc/mkinitcpio-fast.conf /etc/udev/rules.d/90-drawing-tablet.rules /usr/local/bin/sway-session
-    /etc/systemd/system/plymouth-quit.service.d/keep-picture.conf)
+    /usr/local/bin/splash-handover /etc/systemd/system/sway-boot.service /etc/pam.d/sway-boot
+    /etc/systemd/system/plymouth-quit.service.d/{handover,keep-picture}.conf)
 
 save() { # keeps the first copy only, so running twice doesn't save our own version
     local f
@@ -37,8 +38,8 @@ keyring_line() { # file, kind, options
 }
 
 apply() {
-    # The new Sway config is what locks the screen. Without it greetd would open the desktop.
-    grep -q 'session-start.sh' "$home/.config/sway/config" && [[ -x $home/scripts/system/session-start.sh ]] \
+    # The new Sway config is what locks the screen. Without it the desktop would open.
+    grep -q 'when.sh' "$home/.config/sway/config" && [[ -x $home/scripts/system/when.sh ]] \
         || { echo "The new Sway config isn't in place yet; nothing was changed." >&2; exit 1; }
 
     say "Installing greetd and Plymouth"
@@ -50,9 +51,9 @@ apply() {
         mode=644; [[ -x $f ]] && mode=755
         install -D -m "$mode" "$f" "/${f#./}"
     done )
-    # An earlier version kept the splash up until Sway drew, which kept Sway from the screens
+    # From an earlier version, which kept Sway from getting the screens
     rm -f /etc/systemd/system/plymouth-quit.service.d/keep-picture.conf
-    sed -i "s/@USER@/$user/" /etc/greetd/config.toml
+    sed -i "s/@USER@/$user/" /etc/systemd/system/sway-boot.service
     # Typing your password at the lock screen or the text login also unlocks the keyring
     keyring_line /etc/pam.d/gtklock auth
     keyring_line /etc/pam.d/swaylock auth
@@ -78,8 +79,8 @@ apply() {
     systemctl disable docker.service
     systemctl enable docker.socket
     # --now is left out on purpose: your session is running under LightDM
-    systemctl disable lightdm.service
-    systemctl enable greetd.service
+    systemctl disable lightdm.service greetd.service
+    systemctl enable sway-boot.service
 
     say "Done. Reboot to see it."
     echo "If something is wrong: pick linux-lts in GRUB, or press Ctrl+Alt+F2 and log in, then run"
@@ -93,12 +94,12 @@ undo() {
     for f in "${changed[@]}"; do
         [[ -e $backup$f ]] && install -m "$(stat -c %a "$backup$f")" "$backup$f" "$f"
     done
+    systemctl disable sway-boot.service greetd.service docker.socket || true
     rm -f "${own[@]}"
     systemctl daemon-reload
     udevadm control --reload
-    systemctl disable greetd.service docker.socket || true
     while read -r service state; do
-        [[ $state == enabled ]] && systemctl enable "$service.service"
+        [[ $state != enabled ]] || systemctl enable "$service.service" || true
     done < "$backup/services"
     mkinitcpio -p linux
     say "Done. Reboot."
