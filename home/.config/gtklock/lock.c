@@ -1,8 +1,8 @@
 /* The lock screen's looks, a gtklock module. gtklock reads and checks the password; this only
  * paints over it and knows how many letters are typed. The look is in ~/.local/state/lock-screen
  * (scripts/system/lock-designs.py), the colours and the wallpaper come from the theme, the song,
- * language and battery from info.py. Built by build.sh, which also makes a program of it that
- * saves a look as a picture for the menu: lock-preview LOOK FILE WIDTH HEIGHT */
+ * language and battery from `deskctl lock-info` (src/deskctl). Built by build.sh, which also makes a
+ * program of it that saves a look as a picture for the menu: lock-preview LOOK FILE WIDTH HEIGHT */
 #include <gtk/gtk.h>
 #include <math.h>
 #include <stdlib.h>
@@ -660,7 +660,7 @@ static gboolean on_draw(GtkWidget *area, cairo_t *cr, gpointer data) {
   return TRUE;
 }
 
-/* A line of info.py: what it is about, then its values, with tabs in between */
+/* A line of deskctl lock-info: what it is about, then its values, with tabs in between */
 static gboolean on_info(GIOChannel *from, G_GNUC_UNUSED GIOCondition why, G_GNUC_UNUSED gpointer data) {
   char *line = NULL;
   gsize end;
@@ -684,6 +684,8 @@ static gboolean on_info(GIOChannel *from, G_GNUC_UNUSED GIOCondition why, G_GNUC
   return G_SOURCE_CONTINUE;
 }
 
+static void forget_child(GPid pid, G_GNUC_UNUSED gint status, G_GNUC_UNUSED gpointer data) { g_spawn_close_pid(pid); }
+
 G_MODULE_EXPORT void on_activation(G_GNUC_UNUSED struct GtkLock *lock, G_GNUC_UNUSED int id) {
   char *path = home_file(".local/state/lock-screen"), *name = NULL;
   g_file_get_contents(path, &name, NULL, NULL);
@@ -693,9 +695,12 @@ G_MODULE_EXPORT void on_activation(G_GNUC_UNUSED struct GtkLock *lock, G_GNUC_UN
   read_theme();
   touched = g_get_monotonic_time();
   g_timeout_add_seconds(1, each_second, NULL);
-  char *argv[] = {home_file(".config/gtklock/info.py"), NULL};
+  char *argv[] = {home_file(".local/bin/deskctl"), "lock-info", NULL};
   int out;
-  if (g_spawn_async_with_pipes(NULL, argv, NULL, G_SPAWN_DEFAULT, NULL, NULL, NULL, NULL, &out, NULL, NULL)) {
+  GPid pid;
+  /* Without DO_NOT_REAP_CHILD GLib forks twice, and lock-info could not tell when gtklock ends */
+  if (g_spawn_async_with_pipes(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD, NULL, NULL, &pid, NULL, &out, NULL, NULL)) {
+    g_child_watch_add(pid, forget_child, NULL);
     GIOChannel *from = g_io_channel_unix_new(out);
     g_io_add_watch(from, G_IO_IN | G_IO_HUP, on_info, NULL);
   }
