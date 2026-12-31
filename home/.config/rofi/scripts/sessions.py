@@ -9,7 +9,7 @@
 ## Ctrl+s        overwrite the selected session with the current windows
 ## Shift+Delete  delete the selected session
 #
-## CLI: sessions.sh [save <name> | restore <name> | list | selftest]
+## CLI: sessions.py [save <name> | restore <name> | list | selftest]
 
 import json
 import os

@@ -28,7 +28,7 @@ corner_radius = 2
 format = "<b>%s</b>\n%b"
 
 
-# Workspace sessions (rofi/scripts/sessions.sh): icons are in the text, one notification at a time
+# Workspace sessions (rofi/scripts/sessions.py): icons are in the text, one notification at a time
 [sessions]
 appname = Sessions
 icon_position = off

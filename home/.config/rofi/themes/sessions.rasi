@@ -1,4 +1,4 @@
-/** Rofi : Workspace sessions (scripts/sessions.sh) **/
+/** Rofi : Workspace sessions (scripts/sessions.py) **/
 
 @import "~/.config/rofi/themes/shared.rasinc"
 
