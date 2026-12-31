@@ -183,8 +183,7 @@ prepare_directories() {
     mkdir -p \
         "$HOME/Pictures/wallpapers" \
         "$HOME/Pictures/Screenshots" \
-        "$HOME/Pictures/OCR" \
-        "$HOME/.local/share/cheatsheets" \
+        "$HOME/Documents/cheatsheets" \
         "$HOME/.local/share/i3-sessions"
 
     xdg-user-dirs-update || true
@@ -211,21 +210,13 @@ download_wallpapers() {
 chmod_repo_scripts() {
     print_section "Making repo scripts executable..."
 
-    find "$ROOT_DIR" -type f \
-        \( -name "*.sh" -o -path "*/scripts/*" \) \
-        -exec chmod +x {} +
-}
-
-chmod_deployed_scripts() {
-    print_section "Making deployed scripts executable when present..."
-
-    if [ -d "$HOME/.config" ]; then
-        find "$HOME/.config" -type f -name "*.sh" -exec chmod +x {} + 2>/dev/null || true
-    fi
-
-    if [ -d "$HOME/scripts" ]; then
-        find "$HOME/scripts" -type f -exec chmod +x {} + 2>/dev/null || true
-    fi
+    # Only files that start with #!, so data and .lua files stay as they are
+    local file magic
+    while IFS= read -r -d '' file; do
+        if IFS= read -r -N 2 magic < "$file" && [ "$magic" = "#!" ]; then
+            chmod +x "$file"
+        fi
+    done < <(find "$ROOT_DIR" -type f \( -name "*.sh" -o -path "*/scripts/*" \) -print0)
 }
 
 disable_pc_speaker() {
@@ -322,7 +313,7 @@ print_summary() {
     echo -e "${NC}"
     echo "Installed packages used by the sway, waybar, rofi, zsh, and helper scripts."
     echo "Installed the main Nerd Fonts and Noto fonts referenced by the repo."
-    echo "Ensured script execute bits are set in both the repo and deployed config paths."
+    echo "Made the repo's scripts executable."
     echo
     echo "Next steps:"
     echo "1. Log out and back in so the shell, fonts, and desktop services fully refresh."
@@ -339,7 +330,6 @@ install_aur_packages
 prepare_directories
 download_wallpapers
 chmod_repo_scripts
-chmod_deployed_scripts
 disable_pc_speaker
 stow_dotfiles
 set_default_theme
